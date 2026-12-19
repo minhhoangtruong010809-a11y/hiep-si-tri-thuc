@@ -204,9 +204,37 @@
           <button id="btn-admin-share" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
             🔗 Sao chép link phòng
           </button>
+          <button id="btn-admin-github-toggle" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-semibold text-white border border-emerald-400/50">
+            📦 Xuất đề GitHub (Link ngắn)
+          </button>
           <button id="btn-admin-play" class="fantasy-btn px-4 py-2 rounded-xl text-xs font-bold">
             ▶️ Lưu & Chơi Ngay
           </button>
+        </div>
+      </div>
+
+      <!-- GitHub Short-Link Export Panel -->
+      <div id="admin-github-panel" class="hidden rounded-xl bg-emerald-950/50 border border-emerald-500/50 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-emerald-200">📦 Lưu bộ đề lên GitHub để tạo Link phòng siêu ngắn</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Tải file <code>.json</code> bên dưới rồi upload vào repo GitHub của bạn (thư mục gốc hoặc thư mục <code>de/</code>), sau đó gửi link ngắn cho bạn bè.</p>
+          </div>
+          <button id="btn-admin-github-close" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800/80">Đóng ✕</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-emerald-300 mb-1">Mã tên file (không dấu, không cách)</label>
+            <input id="input-github-slug" type="text" value="oxyz" placeholder="vd: oxyz, toan12-buoi1" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-emerald-600/60 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-emerald-300 mb-1">Link ngắn sẽ gửi cho bạn bè</label>
+            <div class="flex gap-2">
+              <input id="output-github-link" type="text" readonly class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-emerald-200 font-mono" />
+              <button id="btn-copy-github-link" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shrink-0">📋 Sao chép</button>
+              <button id="btn-download-github-json" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shrink-0">⬇️ Tải .json</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -736,11 +764,8 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     }
   }
 
-  function loadRoomFromCode(raw, lockAsPlayer = true) {
-    const bin = atob(raw);
-    const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
-    const payload = JSON.parse(new TextDecoder().decode(bytes));
-    if (!payload.questions || !Array.isArray(payload.questions) || payload.questions.length === 0) {
+  function applyRoomPayload(payload, lockAsPlayer = true) {
+    if (!payload || !payload.questions || !Array.isArray(payload.questions) || payload.questions.length === 0) {
       throw new Error('Invalid');
     }
     state.roomTitle = payload.roomTitle || 'Phòng Bạn Bè';
@@ -759,6 +784,45 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     }
     document.getElementById('upload-status-badge').textContent = `Phòng: ${state.roomTitle} (${state.questions.length} câu)`;
     applyRoleUI();
+  }
+
+  function loadRoomFromCode(raw, lockAsPlayer = true) {
+    const bin = atob(raw);
+    const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    applyRoomPayload(payload, lockAsPlayer);
+  }
+
+  function sanitizeSlug(str) {
+    return String(str || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'bo-de';
+  }
+
+  async function loadRoomFromGitHub(rawSlug, lockAsPlayer = true) {
+    const slug = String(rawSlug || '').trim().replace(/\.json$/i, '');
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(slug)) {
+      throw new Error('Invalid slug');
+    }
+    const candidates = [`./de/${slug}.json`, `./${slug}.json`];
+    let payload = null;
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          payload = await res.json();
+          break;
+        }
+      } catch (e) {}
+    }
+    if (!payload) {
+      throw new Error('Not found');
+    }
+    applyRoomPayload(payload, lockAsPlayer);
   }
 
   const LB_STORAGE_KEY = 'fantasy_quiz_rpg_leaderboard_v1';
@@ -2465,10 +2529,31 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     });
 
     // Join Private Room Code or Full Room Link
-    document.getElementById('btn-join-room').addEventListener('click', () => {
+    document.getElementById('btn-join-room').addEventListener('click', async () => {
       let raw = document.getElementById('input-room-code').value.trim();
       if (!raw) {
         showToast('Vui lòng dán mã phòng hoặc link phòng do Admin chia sẻ.', 'error');
+        return;
+      }
+      let githubSlug = '';
+      if (raw.includes('de=') || raw.includes('deck=')) {
+        try {
+          const u = new URL(raw);
+          githubSlug = u.searchParams.get('de') || u.searchParams.get('deck') || '';
+        } catch (e) {
+          const m = raw.match(/(?:de|deck)=([^&]+)/i);
+          if (m) githubSlug = decodeURIComponent(m[1]);
+        }
+      } else if (/^de:[a-zA-Z0-9_-]{1,64}$/i.test(raw)) {
+        githubSlug = raw.slice(3);
+      }
+      if (githubSlug) {
+        try {
+          await loadRoomFromGitHub(githubSlug, true);
+          showToast(`🏰 Đã tải phòng "${state.roomTitle}" (${state.questions.length} câu)! Bấm Bắt Đầu để chơi.`, 'success');
+        } catch (e) {
+          showToast(`Không tìm thấy file "${githubSlug}.json" trên GitHub.`, 'error');
+        }
         return;
       }
       if (raw.includes('room=')) {
@@ -2576,6 +2661,71 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       } else {
         fallbackCopy(shareText);
       }
+    });
+
+    // GitHub Short-Link Export Panel handlers
+    const githubPanel = document.getElementById('admin-github-panel');
+    const githubSlugInput = document.getElementById('input-github-slug');
+    const githubLinkOutput = document.getElementById('output-github-link');
+
+    const updateGithubLinkPreview = () => {
+      const slug = sanitizeSlug(githubSlugInput.value);
+      const base = window.location.protocol.startsWith('http')
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'https://minhhoangtruong010809-a11y.github.io/hiep-si-tri-thuc/';
+      githubLinkOutput.value = `${base}?de=${slug}`;
+    };
+
+    document.getElementById('btn-admin-github-toggle').addEventListener('click', () => {
+      syncAdminSettings();
+      if (!githubSlugInput.value.trim()) {
+        githubSlugInput.value = sanitizeSlug(state.roomTitle);
+      }
+      updateGithubLinkPreview();
+      githubPanel.classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-admin-github-close').addEventListener('click', () => {
+      githubPanel.classList.add('hidden');
+    });
+
+    githubSlugInput.addEventListener('input', updateGithubLinkPreview);
+
+    document.getElementById('btn-copy-github-link').addEventListener('click', () => {
+      updateGithubLinkPreview();
+      const shortLink = githubLinkOutput.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shortLink).then(() => {
+          showToast('Đã sao chép LINK NGẮN! Nhớ upload file .json lên GitHub nhé.', 'success');
+        }).catch(() => fallbackCopy(shortLink));
+      } else {
+        fallbackCopy(shortLink);
+      }
+    });
+
+    document.getElementById('btn-download-github-json').addEventListener('click', () => {
+      syncAdminSettings();
+      const slug = sanitizeSlug(githubSlugInput.value);
+      githubSlugInput.value = slug;
+      updateGithubLinkPreview();
+      const payload = {
+        roomTitle: state.roomTitle,
+        subject: state.subject,
+        biome: state.biome,
+        maxHp: state.maxHp,
+        timeLimitSec: state.timeLimitSec,
+        questions: state.questions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Đã tải file "${slug}.json"! Up file này lên repo GitHub là link ngắn chạy ngay.`, 'success');
     });
 
     // Start Game from Lobby
@@ -2720,11 +2870,22 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     ta.remove();
   }
 
-  window.addEventListener('load', () => {
+  window.addEventListener('load', async () => {
     bindEvents();
     const params = new URLSearchParams(window.location.search);
+    const deckParam = params.get('de') || params.get('deck');
     const roomParam = params.get('room');
-    if (roomParam) {
+    if (deckParam) {
+      state.isLockedRoom = true;
+      state.isAdmin = false;
+      applyRoleUI();
+      try {
+        await loadRoomFromGitHub(deckParam, true);
+        showToast(`🏰 Đã tải bộ đề "${state.roomTitle}" (${state.questions.length} câu)!`, 'success');
+      } catch (e) {
+        showToast(`Không tìm thấy file đề "${deckParam}.json" trên GitHub.`, 'error');
+      }
+    } else if (roomParam) {
       try {
         loadRoomFromCode(roomParam, true);
         showToast(`🏰 Đã tự động vào phòng "${state.roomTitle}"!`, 'success');
