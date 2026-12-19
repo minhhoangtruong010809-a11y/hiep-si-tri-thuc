@@ -1,0 +1,99 @@
+{
+  "roomTitle": "Đấu Trường Toán Học #01",
+  "subject": "Toán học",
+  "biome": "dark_journey",
+  "maxHp": 6,
+  "timeLimitSec": 300,
+"isOpen": true,
+  "questions": [
+    {
+      "id": "m1",
+      "role": "small",
+      "type": "mcq",
+      "text": "Giá trị của x thỏa mãn phương trình 3x - 7 = 11 là:",
+      "options": [
+        "x = 4",
+        "x = 6",
+        "x = 5",
+        "x = 9"
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "m2",
+      "role": "small",
+      "type": "mcq",
+      "text": "Diện tích tam giác có đáy bằng 10 cm và chiều cao tương ứng bằng 6 cm là:",
+      "options": [
+        "60 cm²",
+        "16 cm²",
+        "30 cm²",
+        "20 cm²"
+      ],
+      "answer": "C"
+    },
+    {
+      "id": "m3",
+      "role": "chest",
+      "type": "short",
+      "text": "[Rương Báu] Tính nhanh giá trị biểu thức: 15² - 14² = ?",
+      "options": [],
+      "answer": "29"
+    },
+    {
+      "id": "m4",
+      "role": "elite",
+      "type": "mcq",
+      "text": "Đạo hàm của hàm số y = x³ - 3x² + 2 tại điểm x = 2 là:",
+      "options": [
+        "0",
+        "6",
+        "12",
+        "-6"
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "m5",
+      "role": "chest",
+      "type": "mcq",
+      "text": "[Rương Báu] Trong không gian, tổng số cạnh của một hình lập phương là bao nhiêu?",
+      "options": [
+        "8 cạnh",
+        "10 cạnh",
+        "12 cạnh",
+        "6 cạnh"
+      ],
+      "answer": "C"
+    },
+    {
+      "id": "m6",
+      "role": "elite",
+      "type": "short",
+      "text": "Nghiệm dương của phương trình x² - 5x - 14 = 0 là x = ?",
+      "options": [],
+      "answer": "7"
+    },
+    {
+      "id": "m7",
+      "role": "boss",
+      "type": "mcq",
+      "text": "[BOSS - Đợt 1] Giá trị lớn nhất của hàm số y = -x² + 4x + 5 trên ℝ là:",
+      "options": [
+        "5",
+        "8",
+        "9",
+        "10"
+      ],
+      "answer": "C"
+    },
+    {
+      "id": "m8",
+      "role": "boss",
+      "type": "short",
+      "text": "[BOSS - Đợt 2] Tính tích phân ∫(từ 0 đến 2) của 3x² dx:",
+      "options": [],
+      "answer": "8"
+    }
+  ]
+}
