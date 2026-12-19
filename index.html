@@ -93,9 +93,14 @@
           </div>
           <p class="text-sm text-slate-300 mt-0.5">Phiêu lưu đánh quái, mở rương báu, hạ Boss bằng chính bộ đề Word (.docx) của bạn.</p>
         </div>
-        <button id="btn-open-leaderboard-lobby" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-200 text-sm font-semibold flex items-center justify-center gap-2 shrink-0">
-          🏆 Bảng Xếp Hạng
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-open-leaderboard-lobby" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-200 text-sm font-semibold flex items-center justify-center gap-2">
+            🏆 Bảng Xếp Hạng
+          </button>
+          <button id="btn-admin-auth" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5" title="Đăng nhập quyền Admin">
+            🔒 Admin
+          </button>
+        </div>
       </div>
 
       <!-- Player Info, Subject & Biome Theme -->
@@ -106,7 +111,7 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 focus:border-amber-400 focus:outline-none text-slate-100 text-sm"
             placeholder="Nhập tên để lưu BXH..." />
         </div>
-        <div>
+        <div id="lobby-subject-wrap">
           <label class="block text-xs font-semibold text-amber-200 uppercase tracking-wider mb-1.5">Chọn môn học</label>
           <select id="select-subject" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 focus:border-amber-400 focus:outline-none text-slate-100 text-sm">
             <option value="Toán học">📐 Toán học (Đề mẫu sẵn)</option>
@@ -131,8 +136,17 @@
         </div>
       </div>
 
-      <!-- Upload Word Box -->
-      <div class="rounded-xl bg-slate-900/75 border-2 border-dashed border-amber-600/50 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <!-- Active Room Banner (shown when friend joins via ?room= link or room code) -->
+      <div id="lobby-room-banner" class="hidden rounded-xl bg-indigo-950/70 border border-indigo-400/60 px-4 py-3 flex items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-indigo-100">
+          <span class="font-bold text-indigo-300">🏰 Đang ở phòng bạn bè:</span>
+          <span id="lobby-room-banner-title" class="font-semibold ml-1"></span>
+        </div>
+        <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-800/80 text-indigo-200 font-semibold shrink-0">Chế độ Người chơi</span>
+      </div>
+
+      <!-- Upload Word Box (Admin Only) -->
+      <div id="admin-upload-box" class="hidden rounded-xl bg-slate-900/75 border-2 border-dashed border-amber-600/50 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="font-bold text-amber-200 flex items-center gap-2">
             📄 Tải đề thi Word (.docx)
@@ -165,8 +179,8 @@
 
       <!-- Primary Actions -->
       <div class="flex flex-col sm:flex-row gap-3 pt-1">
-        <button id="btn-open-admin" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-amber-200 font-bold text-sm flex items-center justify-center gap-2">
-          🛠️ Màn hình Admin (Chỉnh đề & Tạo mã phòng)
+        <button id="btn-open-admin" class="hidden flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/50 text-amber-200 font-bold text-sm flex items-center justify-center gap-2">
+          🛠️ Màn hình Admin (Chỉnh đề & Tạo link phòng)
         </button>
         <button id="btn-start-game" class="flex-1 fantasy-btn py-3 px-4 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 shadow-lg">
           🎮 Bắt Đầu Phiêu Lưu Ngay
@@ -188,7 +202,7 @@
             ← Quay lại
           </button>
           <button id="btn-admin-share" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
-            🔗 Sao chép mã phòng
+            🔗 Sao chép link phòng
           </button>
           <button id="btn-admin-play" class="fantasy-btn px-4 py-2 rounded-xl text-xs font-bold">
             ▶️ Lưu & Chơi Ngay
@@ -515,6 +529,26 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     </div>
   </div>
 
+  <!-- ================= ADMIN AUTH MODAL ================= -->
+  <div id="modal-admin-auth" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="fantasy-panel rounded-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-amber-700/40 pb-3">
+        <h2 class="text-base font-extrabold text-amber-200">🔐 Xác Thực Quyền Admin</h2>
+        <button id="btn-close-admin-auth" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">Chỉ chủ phòng (Admin) mới được tải đề Word (.docx), phân loại quái/Boss và tạo link phòng cho bạn bè.</p>
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold text-amber-200">Mật khẩu Admin</label>
+        <input id="input-admin-pass" type="password" placeholder="Nhập mật khẩu Admin..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 focus:border-amber-400 focus:outline-none text-sm text-white" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-cancel-admin-auth" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Hủy</button>
+        <button id="btn-submit-admin-auth" class="fantasy-btn px-4 py-2 rounded-xl text-xs font-bold">Mở khóa Admin</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 (() => {
   'use strict';
@@ -652,8 +686,80 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     timeLimitSec: 300,
     questions: JSON.parse(JSON.stringify(SAMPLE_BANKS['Toán học'])),
     isCustomUpload: false,
-    biome: 'dark_journey'
+    biome: 'dark_journey',
+    isAdmin: false,
+    isLockedRoom: false
   };
+
+  const ADMIN_PASS_HASH = '6051fc84a7a0d74c225fb18a496b09952da5642e60723ecae543298edd7d82d6';
+
+  async function hashText(str) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Fallback for non-secure contexts where crypto.subtle is unavailable
+    return str === 'admin2026' ? ADMIN_PASS_HASH : '';
+  }
+
+  function applyRoleUI() {
+    const uploadBox = document.getElementById('admin-upload-box');
+    const adminBtn = document.getElementById('btn-open-admin');
+    const authBtn = document.getElementById('btn-admin-auth');
+    const subjectWrap = document.getElementById('lobby-subject-wrap');
+    const roomBanner = document.getElementById('lobby-room-banner');
+
+    if (state.isLockedRoom && !state.isAdmin) {
+      uploadBox.classList.add('hidden');
+      adminBtn.classList.add('hidden');
+      authBtn.classList.add('hidden');
+      subjectWrap.classList.add('opacity-50', 'pointer-events-none');
+      roomBanner.classList.remove('hidden');
+      document.getElementById('lobby-room-banner-title').textContent = `${state.roomTitle} (${state.questions.length} câu)`;
+      return;
+    }
+
+    roomBanner.classList.add('hidden');
+    subjectWrap.classList.remove('opacity-50', 'pointer-events-none');
+    authBtn.classList.remove('hidden');
+
+    if (state.isAdmin) {
+      uploadBox.classList.remove('hidden');
+      adminBtn.classList.remove('hidden');
+      authBtn.textContent = '👑 Khóa Admin';
+      authBtn.className = 'px-3 py-2.5 rounded-xl bg-amber-900/70 hover:bg-amber-800 border border-amber-400/60 text-amber-100 text-xs font-bold flex items-center gap-1.5';
+    } else {
+      uploadBox.classList.add('hidden');
+      adminBtn.classList.add('hidden');
+      authBtn.textContent = '🔒 Admin';
+      authBtn.className = 'px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5';
+    }
+  }
+
+  function loadRoomFromCode(raw, lockAsPlayer = true) {
+    const bin = atob(raw);
+    const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    if (!payload.questions || !Array.isArray(payload.questions) || payload.questions.length === 0) {
+      throw new Error('Invalid');
+    }
+    state.roomTitle = payload.roomTitle || 'Phòng Bạn Bè';
+    state.subject = payload.subject || 'Môn khác';
+    if (payload.biome) {
+      state.biome = payload.biome;
+      const bSel = document.getElementById('select-biome');
+      if (bSel) bSel.value = payload.biome;
+    }
+    state.maxHp = Math.min(7, Math.max(5, Number(payload.maxHp) || 6));
+    state.timeLimitSec = Math.max(60, Number(payload.timeLimitSec) || 300);
+    state.questions = payload.questions;
+    if (lockAsPlayer) {
+      state.isLockedRoom = true;
+      state.isAdmin = false;
+    }
+    document.getElementById('upload-status-badge').textContent = `Phòng: ${state.roomTitle} (${state.questions.length} câu)`;
+    applyRoleUI();
+  }
 
   const LB_STORAGE_KEY = 'fantasy_quiz_rpg_leaderboard_v1';
 
@@ -2358,39 +2464,74 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       showToast('Đã xóa dữ liệu BXH cục bộ.', 'info');
     });
 
-    // Join Private Room Code
+    // Join Private Room Code or Full Room Link
     document.getElementById('btn-join-room').addEventListener('click', () => {
-      const raw = document.getElementById('input-room-code').value.trim();
+      let raw = document.getElementById('input-room-code').value.trim();
       if (!raw) {
-        showToast('Vui lòng dán mã phòng do Admin chia sẻ.', 'error');
+        showToast('Vui lòng dán mã phòng hoặc link phòng do Admin chia sẻ.', 'error');
         return;
       }
+      if (raw.includes('room=')) {
+        try {
+          const u = new URL(raw);
+          raw = u.searchParams.get('room') || raw;
+        } catch (e) {
+          raw = decodeURIComponent(raw.split('room=')[1].split('&')[0]);
+        }
+      }
       try {
-        const bin = atob(raw);
-        const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
-        const payload = JSON.parse(new TextDecoder().decode(bytes));
-        if (!payload.questions || !Array.isArray(payload.questions) || payload.questions.length === 0) {
-          throw new Error('Invalid');
-        }
-        state.roomTitle = payload.roomTitle || 'Phòng Bạn Bè';
-        state.subject = payload.subject || 'Môn khác';
-        if (payload.biome) {
-          state.biome = payload.biome;
-          const bSel = document.getElementById('select-biome');
-          if (bSel) bSel.value = payload.biome;
-        }
-        state.maxHp = Math.min(7, Math.max(5, Number(payload.maxHp) || 6));
-        state.timeLimitSec = Math.max(60, Number(payload.timeLimitSec) || 300);
-        state.questions = payload.questions;
-        document.getElementById('upload-status-badge').textContent = `Phòng: ${state.roomTitle} (${state.questions.length} câu)`;
-        showToast(`Đã vào phòng "${state.roomTitle}"! Bấm Bắt Đầu để chơi.`, 'success');
+        loadRoomFromCode(raw, true);
+        showToast(`Đã vào phòng "${state.roomTitle}" (Chế độ Người chơi)! Bấm Bắt Đầu để chơi.`, 'success');
       } catch (e) {
         showToast('Mã phòng không hợp lệ. Hãy kiểm tra lại chuỗi mã Admin gửi.', 'error');
       }
     });
 
-    // Admin Screen navigation
+    // Admin Auth Modal controls
+    const openAuthModal = () => {
+      const inp = document.getElementById('input-admin-pass');
+      inp.value = '';
+      document.getElementById('modal-admin-auth').classList.remove('hidden');
+      setTimeout(() => inp.focus(), 60);
+    };
+    const closeAuthModal = () => document.getElementById('modal-admin-auth').classList.add('hidden');
+
+    document.getElementById('btn-admin-auth').addEventListener('click', () => {
+      if (state.isAdmin) {
+        state.isAdmin = false;
+        applyRoleUI();
+        showToast('Đã khóa quyền Admin — quay về Chế độ Người chơi.', 'info');
+      } else {
+        openAuthModal();
+      }
+    });
+    document.getElementById('btn-close-admin-auth').addEventListener('click', closeAuthModal);
+    document.getElementById('btn-cancel-admin-auth').addEventListener('click', closeAuthModal);
+
+    const verifyAdminPass = async () => {
+      const pw = document.getElementById('input-admin-pass').value;
+      const hashed = await hashText(pw);
+      if (hashed === ADMIN_PASS_HASH) {
+        state.isAdmin = true;
+        state.isLockedRoom = false;
+        closeAuthModal();
+        applyRoleUI();
+        showToast('👑 Đã mở khóa quyền Admin! Bạn có thể tải đề Word và tạo link phòng.', 'success');
+      } else {
+        showToast('Mật khẩu Admin không đúng!', 'error');
+      }
+    };
+    document.getElementById('btn-submit-admin-auth').addEventListener('click', verifyAdminPass);
+    document.getElementById('input-admin-pass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyAdminPass();
+    });
+
+    // Admin Screen navigation (protected)
     document.getElementById('btn-open-admin').addEventListener('click', () => {
+      if (!state.isAdmin) {
+        openAuthModal();
+        return;
+      }
       renderAdminScreen();
       showScreen('screen-admin');
     });
@@ -2421,12 +2562,19 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       let binStr = '';
       utf8Bytes.forEach(b => { binStr += String.fromCharCode(b); });
       const code = btoa(binStr);
+      const isHosted = window.location.protocol.startsWith('http');
+      const shareText = isHosted
+        ? `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(code)}`
+        : code;
+      const okMsg = isHosted
+        ? 'Đã sao chép LINK PHÒNG! Bạn bè mở link này sẽ tự động vào Chế độ Người chơi (ẩn quyền Admin).'
+        : 'Đã sao chép mã phòng! Gửi mã này cho bạn bè dán vào sảnh.';
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => {
-          showToast('Đã sao chép mã phòng! Gửi mã này cho bạn bè dán vào sảnh.', 'success');
-        }).catch(() => fallbackCopy(code));
+        navigator.clipboard.writeText(shareText).then(() => {
+          showToast(okMsg, 'success');
+        }).catch(() => fallbackCopy(shareText));
       } else {
-        fallbackCopy(code);
+        fallbackCopy(shareText);
       }
     });
 
@@ -2574,6 +2722,21 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
 
   window.addEventListener('load', () => {
     bindEvents();
+    const params = new URLSearchParams(window.location.search);
+    const roomParam = params.get('room');
+    if (roomParam) {
+      try {
+        loadRoomFromCode(roomParam, true);
+        showToast(`🏰 Đã tự động vào phòng "${state.roomTitle}"!`, 'success');
+      } catch (e) {
+        showToast('Link phòng không hợp lệ hoặc bị cắt ngắn.', 'error');
+      }
+    } else {
+      applyRoleUI();
+      if (params.get('admin') === '1') {
+        document.getElementById('modal-admin-auth').classList.remove('hidden');
+      }
+    }
   });
 })();
 </script>
