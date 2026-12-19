@@ -806,21 +806,81 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
   async function loadRoomFromGitHub(rawSlug, lockAsPlayer = true) {
     const slug = String(rawSlug || '').trim().replace(/\.json$/i, '');
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(slug)) {
-      throw new Error('Invalid slug');
+      throw new Error('Tên mã đề không hợp lệ');
     }
-    const candidates = [`./de/${slug}.json`, `./${slug}.json`];
+    const cleanPath = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+    const baseDir = window.location.protocol.startsWith('http')
+      ? `${window.location.origin}${cleanPath}`
+      : '.';
+    const bust = `v=${Date.now()}`;
+    const candidates = [
+      `${baseDir}/${slug}.json?${bust}`,
+      `${baseDir}/de/${slug}.json?${bust}`
+    ];
+
+    // If hosted on *.github.io/<repo>, also try raw.githubusercontent.com so newly uploaded files work immediately without waiting for GitHub Pages rebuild
+    let ghOwner = '', ghRepo = '';
+    const hostMatch = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+    if (hostMatch) {
+      ghOwner = hostMatch[1];
+      ghRepo = cleanPath.replace(/^\//, '').split('/')[0] || '';
+      if (ghOwner && ghRepo) {
+        candidates.push(
+          `https://raw.githubusercontent.com/${ghOwner}/${ghRepo}/main/${slug}.json?${bust}`,
+          `https://raw.githubusercontent.com/${ghOwner}/${ghRepo}/main/de/${slug}.json?${bust}`
+        );
+      }
+    }
+
     let payload = null;
+    let lastStatus = '';
     for (const url of candidates) {
       try {
         const res = await fetch(url, { cache: 'no-store' });
         if (res.ok) {
-          payload = await res.json();
+          const text = await res.text();
+          payload = JSON.parse(text);
           break;
+        } else {
+          lastStatus = `HTTP ${res.status}`;
         }
-      } catch (e) {}
+      } catch (e) {
+        lastStatus = e.message || 'Lỗi mạng';
+      }
     }
+
+    // Final fallback: check GitHub repo root contents (handles uppercase/lowercase filename mismatch like Oxyz.json)
+    if (!payload && ghOwner && ghRepo) {
+      try {
+        const apiRes = await fetch(`https://api.github.com/repos/${ghOwner}/${ghRepo}/contents`, { cache: 'no-store' });
+        if (apiRes.ok) {
+          const items = await apiRes.json();
+          if (Array.isArray(items)) {
+            const match = items.find(it => it.type === 'file' && it.name.toLowerCase() === `${slug.toLowerCase()}.json`);
+            if (match && match.download_url) {
+              const rawRes = await fetch(`${match.download_url}?${bust}`, { cache: 'no-store' });
+              if (rawRes.ok) {
+                payload = await rawRes.json();
+              }
+            } else {
+              const jsonFiles = items.filter(it => it.type === 'file' && it.name.toLowerCase().endsWith('.json')).map(it => it.name);
+              if (jsonFiles.length === 0) {
+                throw new Error(`Repo chưa có file "${slug}.json" (hãy Upload file .json lên GitHub)`);
+              } else {
+                throw new Error(`Không thấy "${slug}.json". Các file JSON hiện có trên repo: ${jsonFiles.join(', ')}`);
+              }
+            }
+          }
+        }
+      } catch (apiErr) {
+        if (apiErr.message && (apiErr.message.includes('Repo chưa có') || apiErr.message.includes('Không thấy'))) {
+          throw apiErr;
+        }
+      }
+    }
+
     if (!payload) {
-      throw new Error('Not found');
+      throw new Error(`Không tìm thấy file "${slug}.json" trên GitHub (${lastStatus || '404'}). Hãy chắc chắn bạn đã upload file này lên repo.`);
     }
     applyRoomPayload(payload, lockAsPlayer);
   }
@@ -2552,7 +2612,7 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
           await loadRoomFromGitHub(githubSlug, true);
           showToast(`🏰 Đã tải phòng "${state.roomTitle}" (${state.questions.length} câu)! Bấm Bắt Đầu để chơi.`, 'success');
         } catch (e) {
-          showToast(`Không tìm thấy file "${githubSlug}.json" trên GitHub.`, 'error');
+          showToast(e.message || `Không tìm thấy file "${githubSlug}.json" trên GitHub.`, 'error');
         }
         return;
       }
@@ -2876,14 +2936,13 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     const deckParam = params.get('de') || params.get('deck');
     const roomParam = params.get('room');
     if (deckParam) {
-      state.isLockedRoom = true;
-      state.isAdmin = false;
-      applyRoleUI();
       try {
         await loadRoomFromGitHub(deckParam, true);
         showToast(`🏰 Đã tải bộ đề "${state.roomTitle}" (${state.questions.length} câu)!`, 'success');
       } catch (e) {
-        showToast(`Không tìm thấy file đề "${deckParam}.json" trên GitHub.`, 'error');
+        state.isLockedRoom = false;
+        applyRoleUI();
+        showToast(e.message || `Không tìm thấy file đề "${deckParam}.json" trên GitHub.`, 'error');
       }
     } else if (roomParam) {
       try {
