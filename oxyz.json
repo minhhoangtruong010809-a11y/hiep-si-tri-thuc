@@ -1,99 +1,190 @@
 {
-  "roomTitle": "Đấu Trường Toán Học #01",
+  "roomTitle": "Bai_Tap_Oxyz_Game",
   "subject": "Toán học",
   "biome": "dark_journey",
   "maxHp": 6,
   "timeLimitSec": 300,
-"isOpen": true,
+  "isOpen": true,
   "questions": [
     {
-      "id": "m1",
+      "id": "u1_1797756152665",
       "role": "small",
-      "type": "mcq",
-      "text": "Giá trị của x thỏa mãn phương trình 3x - 7 = 11 là:",
-      "options": [
-        "x = 4",
-        "x = 6",
-        "x = 5",
-        "x = 9"
-      ],
-      "answer": "B"
-    },
-    {
-      "id": "m2",
-      "role": "small",
-      "type": "mcq",
-      "text": "Diện tích tam giác có đáy bằng 10 cm và chiều cao tương ứng bằng 6 cm là:",
-      "options": [
-        "60 cm²",
-        "16 cm²",
-        "30 cm²",
-        "20 cm²"
-      ],
-      "answer": "C"
-    },
-    {
-      "id": "m3",
-      "role": "chest",
       "type": "short",
-      "text": "[Rương Báu] Tính nhanh giá trị biểu thức: 15² - 14² = ?",
-      "options": [],
-      "answer": "29"
-    },
-    {
-      "id": "m4",
-      "role": "elite",
-      "type": "mcq",
-      "text": "Đạo hàm của hàm số y = x³ - 3x² + 2 tại điểm x = 2 là:",
-      "options": [
-        "0",
-        "6",
-        "12",
-        "-6"
-      ],
-      "answer": "A"
-    },
-    {
-      "id": "m5",
-      "role": "chest",
-      "type": "mcq",
-      "text": "[Rương Báu] Trong không gian, tổng số cạnh của một hình lập phương là bao nhiêu?",
-      "options": [
-        "8 cạnh",
-        "10 cạnh",
-        "12 cạnh",
-        "6 cạnh"
-      ],
-      "answer": "C"
-    },
-    {
-      "id": "m6",
-      "role": "elite",
-      "type": "short",
-      "text": "Nghiệm dương của phương trình x² - 5x - 14 = 0 là x = ?",
-      "options": [],
-      "answer": "7"
-    },
-    {
-      "id": "m7",
-      "role": "boss",
-      "type": "mcq",
-      "text": "[BOSS - Đợt 1] Giá trị lớn nhất của hàm số y = -x² + 4x + 5 trên ℝ là:",
-      "options": [
-        "5",
-        "8",
-        "9",
-        "10"
-      ],
-      "answer": "C"
-    },
-    {
-      "id": "m8",
-      "role": "boss",
-      "type": "short",
-      "text": "[BOSS - Đợt 2] Tính tích phân ∫(từ 0 đến 2) của 3x² dx:",
+      "text": "Trong không gian Oxyz, cho hai điểm A(2; -1; 3) và B(5; 5; 0). Điểm M thuộc đoạn thẳng AB sao cho AM = 2MB. Tính tổng các tọa độ của điểm M.",
+      "images": [],
       "options": [],
       "answer": "8"
+    },
+    {
+      "id": "u2_1797756152665",
+      "role": "small",
+      "type": "short",
+      "text": "Trong không gian Oxyz, cho hai điểm A(1; 0; 2) và B(-1; 2; 4). Điểm M(0; 0; c) thuộc trục Oz cách đều hai điểm A và B. Tìm c.",
+      "images": [],
+      "options": [],
+      "answer": "4"
+    },
+    {
+      "id": "u3_1797756152665",
+      "role": "small",
+      "type": "short",
+      "text": "Trong không gian Oxyz, cho hai điểm A(2; 1; -3) và B(4; 3; 1). Điểm M(0; b; c) thuộc mặt phẳng (Oyz) sao cho ba điểm A, B, M thẳng hàng. Tính b + c.",
+      "images": [],
+      "options": [],
+      "answer": "-8"
+    },
+    {
+      "id": "u4_1797756152665",
+      "role": "chest",
+      "type": "short",
+      "text": "Trong không gian Oxyz, cho hai điểm A(1; 2; 1) và B(3; -2; 1). Có hai điểm M thuộc trục Ox sao cho tam giác MAB vuông tại M. Tính tổng hoành độ của hai điểm đó.",
+      "images": [],
+      "options": [],
+      "answer": "4"
+    },
+    {
+      "id": "u5_1797756152665",
+      "role": "small",
+      "type": "short",
+      "text": "Trong không gian Oxyz, cho hai điểm A(1; 2; 3) và B(-1; 0; 4). Điểm C(0; 0; c) thuộc trục Oz sao cho tam giác ABC vuông tại A. Tìm c.",
+      "images": [],
+      "options": [],
+      "answer": "-3"
+    },
+    {
+      "id": "u6_1797756152665",
+      "role": "chest",
+      "type": "short",
+      "text": "Trong không gian Oxyz, cho hai điểm A(2; 3; 1) và B(-1; 2; 0). Điểm C(a; b; 0) thuộc mặt phẳng (Oxy) sao cho trọng tâm của tam giác ABC thuộc trục Oz. Tính a · b.",
+      "images": [],
+      "options": [],
+      "answer": "5"
+    },
+    {
+      "id": "u7_1797756152665",
+      "role": "elite",
+      "type": "short",
+      "text": "(Câu 7a) Trong không gian Oxyz, cho tam giác ABC có A(0; 0; 0), B(2; 1; 2), C(4; -4; 2). Đường phân giác trong của góc A cắt cạnh BC tại D(a; b; c). Tính a + b + c.",
+      "images": [],
+      "options": [],
+      "answer": "4"
+    },
+    {
+      "id": "u8_1797756152665",
+      "role": "elite",
+      "type": "short",
+      "text": "(Câu 7b) Trong không gian Oxyz, cho tam giác ABC có A(0; 0; 0), B(2; 1; 2), C(4; -4; 2). Gọi H(a; b; c) là chân đường cao kẻ từ đỉnh A xuống cạnh BC. Tính a + b + c (nhập dạng phân số a/b).\nII. DẠNG 2. CỰC TRỊ KHOẢNG CÁCH & BÀI TOÁN THAM SỐ t",
+      "images": [],
+      "options": [],
+      "answer": "142/29"
+    },
+    {
+      "id": "u9_1797756152665",
+      "role": "small",
+      "type": "short",
+      "text": "(Khác phía) Trong không gian Oxyz, cho hai điểm A(1; -2; 3) và B(5; 2; -1). Điểm M thay đổi trên mặt phẳng (Oxy). Tìm giá trị nhỏ nhất của tổng MA + MB (làm tròn đến hàng phần trăm).",
+      "images": [],
+      "options": [],
+      "answer": "6,93"
+    },
+    {
+      "id": "u10_1797756152665",
+      "role": "small",
+      "type": "short",
+      "text": "(Cùng phía) Trong không gian Oxyz, cho hai điểm A(1; 2; 2) và B(4; -1; 4). Gọi M(a; b; 0) sao cho MA + MB đạt giá trị nhỏ nhất. Tính a + 2b.",
+      "images": [],
+      "options": [],
+      "answer": "4"
+    },
+    {
+      "id": "u11_1797756152665",
+      "role": "elite",
+      "type": "short",
+      "text": "(Cùng phía) Trong không gian Oxyz, cho hai điểm A(1; 2; 1) và B(3; 4; 3). Điểm M thay đổi trên mặt phẳng (Oxy). Tìm giá trị lớn nhất của |MA - MB| (làm tròn đến hàng phần trăm).",
+      "images": [],
+      "options": [],
+      "answer": "3,46"
+    },
+    {
+      "id": "u12_1797756152665",
+      "role": "small",
+      "type": "short",
+      "text": "(Khác phía) Trong không gian Oxyz, cho hai điểm A(1; -2; 3) và B(5; 2; -1). Gọi M(a; b; 0) sao cho |MA - MB| đạt giá trị lớn nhất. Tính a + 2b.",
+      "images": [],
+      "options": [],
+      "answer": "15"
+    },
+    {
+      "id": "u13_1797756152665",
+      "role": "chest",
+      "type": "short",
+      "text": "Trong một phòng triển lãm, chọn hệ trục Oxyz (đơn vị: mét) có mặt sàn là mặt phẳng (Oxy). Một sợi dây đèn trang trí được kéo căng từ điểm A(1; 0; 2) xuống một điểm M trên mặt sàn rồi kéo lên điểm B(4; 3; 4). Tính độ dài ngắn nhất của sợi dây (mét, làm tròn đến hàng phần trăm).",
+      "images": [],
+      "options": [],
+      "answer": "7,35"
+    },
+    {
+      "id": "u14_1797756152665",
+      "role": "elite",
+      "type": "short",
+      "text": "Hai máy bay không người lái bay theo đường thẳng với vận tốc không đổi. Trong hệ trục Oxyz (đơn vị: km), tại thời điểm t (giờ) vị trí của chúng lần lượt là A(1 + t; 2t; 3) và B(4 - t; 1 + t; 3 + t) với 0 ≤ t ≤ 2. Khoảng cách ngắn nhất giữa hai máy bay trong khoảng thời gian đó là bao nhiêu kilômét (làm tròn đến hàng phần trăm)?",
+      "images": [],
+      "options": [],
+      "answer": "1,35"
+    },
+    {
+      "id": "u15_1797756152665",
+      "role": "elite",
+      "type": "short",
+      "text": "Trong hệ trục Oxyz (đơn vị: km), một khinh khí cầu bay thẳng từ điểm A(-4; 2; 3) theo hướng của vectơ u = (2; 1; 1). Đỉnh của một tháp truyền hình ở điểm T(4; 6; 5). Trong quá trình bay, khoảng cách ngắn nhất từ khinh khí cầu đến đỉnh tháp là bao nhiêu kilômét (làm tròn đến hàng phần trăm)?",
+      "images": [],
+      "options": [],
+      "answer": "1,83"
+    },
+    {
+      "id": "u16_1797756152665",
+      "role": "elite",
+      "type": "short",
+      "text": "Hai người cùng kéo một thùng hàng bằng hai sợi dây. Trong hệ trục Oxyz gắn với thùng hàng, lực kéo của người thứ nhất là F1 = (3; -2; 1) (N) không đổi; lực kéo của người thứ hai là F2 = t(1; 2; -1) (N) với t thay đổi. Tìm độ lớn nhỏ nhất của hợp lực F1 + F2 (đơn vị: N, làm tròn đến hàng phần trăm).\nIII. DẠNG 3. CỰC TRỊ TÂM TỈ CỰ TRONG KHÔNG GIAN Oxyz",
+      "images": [],
+      "options": [],
+      "answer": "3,65"
+    },
+    {
+      "id": "u17_1797756152665",
+      "role": "chest",
+      "type": "short",
+      "text": "Trong không gian Oxyz (đơn vị trên mỗi trục là kilômét), mặt đất là mặt phẳng (Oxy). Hai thiết bị phát sóng đặt tại A(1; 2; 3) và B(4; -1; 6). Cần đặt một trạm thu M trên mặt đất sao cho biểu thức T = MA2 + 2MB2 nhỏ nhất. Tính giá trị nhỏ nhất của T.",
+      "images": [],
+      "options": [],
+      "answer": "93"
+    },
+    {
+      "id": "u18_1797756152665",
+      "role": "boss",
+      "type": "short",
+      "text": "Trong không gian Oxyz, cho ba điểm A(1; 2; 3), B(3; -1; 0), C(2; 5; 3). Điểm M thay đổi trên trục Ox. Tìm giá trị nhỏ nhất của độ dài vectơ |MA + MB + MC| (làm tròn đến hàng phần trăm).",
+      "images": [],
+      "options": [],
+      "answer": "8,49"
+    },
+    {
+      "id": "u19_1797756152665",
+      "role": "boss",
+      "type": "short",
+      "text": "Trong một nhà thi đấu, người ta gắn hệ trục tọa độ Oxyz sao cho mặt sàn sân khấu nằm trên mặt phẳng (Oxy) (đơn vị: mét). Ba đèn chiếu sáng treo tại A(0; 0; 12), B(60; 0; 15), C(30; 40; 18). Ban tổ chức đặt bục phát biểu tại điểm M trên mặt sàn sao cho T = MA2 + MB2 + MC2 đạt giá trị nhỏ nhất. Tính giá trị nhỏ nhất của T (làm tròn đến hàng đơn vị).",
+      "images": [],
+      "options": [],
+      "answer": "3560"
+    },
+    {
+      "id": "u20_1797756152665",
+      "role": "boss",
+      "type": "short",
+      "text": "Trong không gian Oxyz, cho hai điểm A(1; 2; 3) và B(2; 1; -1). Điểm M thay đổi trên mặt phẳng (Oxy). Tìm giá trị lớn nhất của biểu thức T = MA2 - 2MB2.",
+      "images": [],
+      "options": [],
+      "answer": "11"
     }
   ]
 }
