@@ -77,7 +77,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
   <!-- ================= SCREEN 1: LOBBY ================= -->
   <div id="screen-lobby" class="flex-1 flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/40 via-slate-900 to-slate-950">
@@ -213,14 +213,15 @@
   </div>
 
   <!-- ================= SCREEN 2: ADMIN CONFIG ================= -->
-  <div id="screen-admin" class="hidden flex-1 p-4 sm:p-6 bg-slate-950 overflow-y-auto">
-    <div class="max-w-5xl mx-auto fantasy-panel rounded-2xl p-5 sm:p-6 space-y-5">
+  <div id="screen-admin" class="hidden flex-1 min-h-screen p-3 sm:p-5 bg-slate-950 overflow-y-auto">
+    <div class="w-full max-w-[1600px] mx-auto fantasy-panel rounded-2xl p-4 sm:p-6 space-y-4">
+      <!-- Top Header -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-700/40 pb-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-amber-200">🛠️ Quản Trị Bộ Đề & Cấu Hình Màn Chơi</h2>
+        <div class="min-w-0">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-amber-200">🛠️ Quản Trị Bộ Đề &amp; Cấu Hình Màn Chơi</h2>
           <p class="text-xs text-slate-300 mt-0.5">Phân loại câu hỏi cho Quái nhỏ, Quái lớn, Rương báu, Boss hoặc bỏ bớt câu trước khi tạo phòng cho bạn bè.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button id="btn-admin-back" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600">
             ← Quay lại
           </button>
@@ -228,110 +229,156 @@
             🔗 Sao chép link phòng
           </button>
           <button id="btn-admin-github-toggle" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-semibold text-white border border-emerald-400/50">
-            📦 Xuất đề GitHub (Link ngắn)
+            📦 Quản lý mã đề GitHub
           </button>
           <button id="btn-admin-play" class="fantasy-btn px-4 py-2 rounded-xl text-xs font-bold">
-            ▶️ Lưu & Chơi Ngay
+            ▶️ Lưu &amp; Chơi Ngay
           </button>
         </div>
       </div>
 
-      <!-- GitHub Multi-Deck & Open/Close Link Manager -->
-      <div id="admin-github-panel" class="rounded-xl bg-emerald-950/40 border border-emerald-500/50 p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-emerald-200">📦 Quản Lý Nhiều Mã Đề & Mở/Đóng Link (GitHub)</h3>
-            <p class="text-xs text-slate-300 mt-0.5">Mỗi bộ đề có 1 mã đề & link riêng (<code>?de=mã-đề</code>). Bấm <b>Mở link</b> để cho phép bạn bè vào chơi, hoặc <b>Đóng link</b> để khóa phòng.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-sync-github-decks" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-xs font-semibold text-emerald-200">🔄 Quét đề GitHub</button>
-            <button id="btn-admin-github-close" class="text-xs text-slate-400 hover:text-white px-2 py-1.5 rounded-lg bg-slate-800/80">Đóng ✕</button>
-          </div>
-        </div>
+      <!-- 2-Column Responsive Workspace (stacks vertically below lg) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
 
-        <!-- Optional GitHub Token for 1-Click Live Open/Close & Upload -->
-        <div class="rounded-lg bg-slate-900/80 border border-slate-700 p-3 flex flex-wrap items-center gap-2">
-          <span class="text-xs font-semibold text-amber-300 shrink-0">🔑 Kết nối GitHub (tùy chọn):</span>
-          <input id="input-github-token" type="password" placeholder="Dán GitHub Token Fine-grained (Contents: Read & Write) — chỉ lưu trên máy Admin..." class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-xs text-white focus:outline-none focus:border-emerald-400" />
-          <button id="btn-save-github-token" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white shrink-0">💾 Lưu Token</button>
-          <span id="github-token-status" class="text-[11px] px-2 py-1 rounded bg-slate-800 text-slate-300 font-semibold">Thủ công (tải file)</span>
-        </div>
+        <!-- LEFT / TOP COLUMN: Game Settings + GitHub Sync + Multi-Deck Manager -->
+        <div class="lg:col-span-5 xl:col-span-4 space-y-4 min-w-0">
 
-        <!-- Create / Save Current Questions as a Deck -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-900/60 p-3 rounded-lg border border-emerald-700/40">
-          <div class="sm:col-span-3">
-            <label class="block text-xs font-semibold text-emerald-300 mb-1">Mã đề (slug không dấu)</label>
-            <input id="input-github-slug" type="text" value="oxyz" placeholder="vd: oxyz, de2, ly12" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-emerald-600/60 text-xs text-white focus:outline-none focus:border-emerald-400" />
+          <!-- Game Settings & Current Deck Source Card -->
+          <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-amber-200">⚙️ Cấu hình màn chơi</h3>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Nguồn đề hiện tại</label>
+              <div id="admin-deck-source" class="text-xs font-semibold px-3 py-2 rounded-lg border bg-amber-950/80 border-amber-500/70 text-amber-200 break-words"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-amber-300 mb-1">Số HP nhân vật (5 - 7 HP)</label>
+                <select id="admin-hp" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white">
+                  <option value="5">5 HP (Thử thách)</option>
+                  <option value="6" selected>6 HP (Cân bằng)</option>
+                  <option value="7">7 HP (Thoải mái)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-amber-300 mb-1">Thời gian đếm ngược (giây)</label>
+                <input id="admin-time" type="number" min="60" max="3600" step="30" value="300"
+                  class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-amber-300 mb-1">Tên phòng / Chủ đề</label>
+                <input id="admin-room-title" type="text" value="Đấu Trường Toán Học #01"
+                  class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white" />
+              </div>
+            </div>
           </div>
-          <div class="sm:col-span-3">
-            <label class="block text-xs font-semibold text-emerald-300 mb-1">Trạng thái link khi tạo</label>
-            <select id="select-github-initial-open" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-emerald-600/60 text-xs text-white">
-              <option value="false">🔴 Đang ĐÓNG (chờ Admin mở)</option>
-              <option value="true">🟢 Đang MỞ (chơi ngay)</option>
-            </select>
-          </div>
-          <div class="sm:col-span-6">
-            <label class="block text-xs font-semibold text-emerald-300 mb-1">Link riêng cho mã đề này</label>
-            <div class="flex gap-1.5">
-              <input id="output-github-link" type="text" readonly class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-emerald-200 font-mono" />
-              <button id="btn-save-deck-entry" class="px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shrink-0" title="Lưu bộ đề hiện tại vào danh sách mã đề (tự đẩy lên GitHub nếu có Token)">➕ Lưu mã đề</button>
-              <button id="btn-copy-github-link" class="px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shrink-0">📋 Sao chép</button>
-              <button id="btn-download-github-json" class="px-2.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white shrink-0" title="Tải file .json về máy">⬇️ Tải .json</button>
+
+          <!-- GitHub Multi-Deck & Open/Close Link Manager (collapsible on mobile/tablet, balanced on desktop) -->
+          <div id="admin-github-panel" class="space-y-4">
+
+            <!-- GitHub Token & Create/Save Deck Card -->
+            <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/50 p-4 space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-emerald-200">📦 Lưu Mã Đề &amp; Kết Nối GitHub</h3>
+                  <p class="text-[11px] text-slate-300 mt-0.5">Mỗi bộ đề có link ngắn riêng (<code>?de=mã-đề</code>). Bấm <b>Mở link</b> để cho phép vào chơi, hoặc <b>Đóng link</b> để khóa phòng.</p>
+                </div>
+                <button id="btn-admin-github-close" class="lg:hidden text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-800/80 shrink-0">Ẩn ✕</button>
+              </div>
+
+              <!-- Optional GitHub Token -->
+              <div class="rounded-lg bg-slate-900/80 border border-slate-700 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-amber-300">🔑 Kết nối GitHub (tùy chọn)</span>
+                  <span id="github-token-status" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">Thủ công (tải file)</span>
+                </div>
+                <div class="flex gap-2">
+                  <input id="input-github-token" type="password" placeholder="Fine-grained Token (Contents: Read &amp; Write)..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-xs text-white focus:outline-none focus:border-emerald-400" />
+                  <button id="btn-save-github-token" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold text-white shrink-0">💾 Lưu Token</button>
+                </div>
+              </div>
+
+              <!-- Create / Save Current Questions as a Deck -->
+              <div class="bg-slate-900/60 p-3 rounded-lg border border-emerald-700/40 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-emerald-300 mb-1">Mã đề (slug không dấu)</label>
+                    <input id="input-github-slug" type="text" value="" placeholder="vd: oxyz, toan12-de1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-emerald-600/60 text-xs text-white focus:outline-none focus:border-emerald-400" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-emerald-300 mb-1">Trạng thái link khi lưu</label>
+                    <select id="select-github-initial-open" class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-emerald-600/60 text-xs text-white">
+                      <option value="false">🔴 Đang ĐÓNG (chờ Admin mở)</option>
+                      <option value="true">🟢 Đang MỞ (chơi ngay)</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-emerald-300 mb-1">Link riêng cho mã đề này</label>
+                  <input id="output-github-link" type="text" readonly placeholder="Nhập mã đề để xem trước link..." class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-emerald-200 font-mono" />
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button id="btn-save-deck-entry" class="px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white disabled:opacity-50" title="Lưu bộ đề hiện tại vào danh sách mã đề (tự đẩy lên GitHub nếu có Token)">➕ Lưu mã đề</button>
+                  <button id="btn-copy-github-link" class="px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">📋 Sao chép</button>
+                  <button id="btn-download-github-json" class="px-2.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white" title="Tải file .json về máy">⬇️ Tải .json</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Manual upload hint (shown when no Token: file .json is downloaded for manual upload) -->
+            <div id="admin-manual-upload-hint" class="hidden rounded-lg bg-amber-950/60 border border-amber-500/60 p-3 text-xs text-amber-100 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-amber-200">📤 Đã tải file <code id="admin-manual-upload-file" class="text-amber-300"></code> về máy — cần upload ghi đè lên GitHub để có hiệu lực:</span>
+                <button id="btn-close-manual-hint" class="text-[11px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800/80 shrink-0">✕</button>
+              </div>
+              <ol class="list-decimal pl-5 space-y-0.5 text-amber-100/90">
+                <li>Mở trang upload của repo: <a id="admin-manual-upload-link" href="#" target="_blank" rel="noopener" class="underline text-sky-300 break-all"></a></li>
+                <li>Kéo thả file <b>.json</b> vừa tải (giữ nguyên tên) vào → bấm <b>Commit changes</b> (file cùng tên sẽ bị ghi đè).</li>
+                <li>Chờ ~10–60 giây, người chơi bấm <b>🔄 Kiểm tra lại</b> là thấy trạng thái mới.</li>
+              </ol>
+              <p class="text-[11px] text-slate-300">💡 Muốn Mở/Đóng 1 chạm: dán GitHub Token (Fine-grained, quyền <b>Contents: Read &amp; Write</b> cho repo này) vào ô 🔑 ở trên.</p>
+            </div>
+
+            <!-- Multi-Deck Manager Card -->
+            <div class="rounded-xl bg-slate-900/85 border border-emerald-700/50 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm text-emerald-200 font-bold">📚 Danh sách Mã Đề (<span id="admin-decks-count">0</span>)</span>
+                <div class="flex items-center gap-2">
+                  <span id="github-sync-status" class="text-[11px] text-slate-400">Chưa quét</span>
+                  <button id="btn-sync-github-decks" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-xs font-semibold text-emerald-200 disabled:opacity-60">🔄 Quét đề GitHub</button>
+                </div>
+              </div>
+
+              <!-- Quick Search & Status Filter Pills (Layer 3) -->
+              <div class="space-y-2">
+                <input id="admin-decks-search" type="search" placeholder="🔍 Tìm theo mã đề hoặc tên phòng..."
+                  class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-emerald-400" />
+                <div id="admin-decks-filters" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-filter="all" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-emerald-600 border-emerald-400 text-white">Tất cả</button>
+                  <button type="button" data-filter="open" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700">Đang MỞ</button>
+                  <button type="button" data-filter="closed" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700">Đang ĐÓNG</button>
+                  <button type="button" data-filter="github" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700">GitHub</button>
+                  <button type="button" data-filter="local" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700">Cục bộ</button>
+                </div>
+              </div>
+
+              <div id="admin-decks-list" class="space-y-2.5 lg:max-h-[calc(100vh-360px)] overflow-y-auto pr-1"></div>
             </div>
           </div>
         </div>
 
-        <!-- Multi-Deck List Table -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs text-emerald-200 font-bold">
-            <span>📚 Danh sách các Mã Đề & Phòng (<span id="admin-decks-count">0</span>)</span>
-            <span class="text-[11px] font-normal text-slate-400">Bấm nút Mở/Đóng link ở từng mã đề để điều khiển quyền vào chơi</span>
+        <!-- RIGHT / MAIN COLUMN: Summary Badges + Question Editor -->
+        <div class="lg:col-span-7 xl:col-span-8 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5">
+            <span class="text-sm font-bold text-amber-200">📝 Biên tập &amp; Phân loại câu hỏi (<span id="admin-q-total">0</span> câu)</span>
+            <div id="admin-counts" class="flex flex-wrap gap-2 text-xs font-semibold"></div>
           </div>
-          <div id="admin-decks-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
-        </div>
 
-        <!-- Manual upload hint (shown when no Token: file .json is downloaded for manual upload) -->
-        <div id="admin-manual-upload-hint" class="hidden rounded-lg bg-amber-950/60 border border-amber-500/60 p-3 text-xs text-amber-100 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-amber-200">📤 Đã tải file <code id="admin-manual-upload-file" class="text-amber-300"></code> về máy — cần upload ghi đè lên GitHub để có hiệu lực:</span>
-            <button id="btn-close-manual-hint" class="text-[11px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800/80 shrink-0">✕</button>
-          </div>
-          <ol class="list-decimal pl-5 space-y-0.5 text-amber-100/90">
-            <li>Mở trang upload của repo: <a id="admin-manual-upload-link" href="#" target="_blank" rel="noopener" class="underline text-sky-300 break-all"></a></li>
-            <li>Kéo thả file <b>.json</b> vừa tải (giữ nguyên tên) vào → bấm <b>Commit changes</b> (file cùng tên sẽ bị ghi đè).</li>
-            <li>Chờ ~10–60 giây, người chơi bấm <b>🔄 Kiểm tra lại</b> là thấy trạng thái mới.</li>
-          </ol>
-          <p class="text-[11px] text-slate-300">💡 Muốn Mở/Đóng 1 chạm: dán GitHub Token (Fine-grained, quyền <b>Contents: Read &amp; Write</b> cho repo này) vào ô 🔑 ở trên.</p>
+          <!-- Question list -->
+          <div id="admin-question-list" class="space-y-3 lg:max-h-[calc(100vh-190px)] overflow-y-auto pr-1"></div>
         </div>
       </div>
-
-      <!-- Game Settings -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-900/80 p-4 rounded-xl border border-slate-700">
-        <div>
-          <label class="block text-xs font-semibold text-amber-300 mb-1">Số HP nhân vật (5 - 7 HP)</label>
-          <select id="admin-hp" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white">
-            <option value="5">5 HP (Thử thách)</option>
-            <option value="6" selected>6 HP (Cân bằng)</option>
-            <option value="7">7 HP (Thoải mái)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-amber-300 mb-1">Thời gian đếm ngược (giây)</label>
-          <input id="admin-time" type="number" min="60" max="3600" step="30" value="300"
-            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-amber-300 mb-1">Tên phòng / Chủ đề</label>
-          <input id="admin-room-title" type="text" value="Đấu Trường Toán Học #01"
-            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white" />
-        </div>
-      </div>
-
-      <!-- Summary badges -->
-      <div id="admin-counts" class="flex flex-wrap gap-2 text-xs font-semibold"></div>
-
-      <!-- Question list -->
-      <div id="admin-question-list" class="space-y-3 max-h-[52vh] overflow-y-auto pr-1"></div>
     </div>
   </div>
 
@@ -790,8 +837,32 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     roomError: '',         // non-empty when the linked room could not be loaded
     roomLinkKind: '',      // 'de' | 'room'
     pendingDeckSlug: '',
-    decksRegistry: {}
+    decksRegistry: {},
+    deckSource: 'sample',  // 'sample' | 'upload' | 'github' | 'room-code'
+    activeDeckSlug: '',    // slug currently loaded in Admin editor (if any)
+    roomLoaded: false      // true only after a room payload was validated & applied
   };
+
+  const GH_TOKEN_KEY = 'fantasy_quiz_rpg_gh_token_v1';
+  function getStoredGhToken() {
+    try { return localStorage.getItem(GH_TOKEN_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  // Immediately lock #btn-start-game and clear sample questions on startup if URL has ?de=, ?deck=, or ?room=
+  (function primeRoomLinkGuard() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const isDeck = p.has('de') || p.has('deck');
+      if (isDeck || p.has('room')) {
+        state.roomLinkMode = true;
+        state.roomLinkKind = isDeck ? 'de' : 'room';
+        state.roomLoading = true;
+        state.roomLoaded = false;
+        state.questions = [];
+        setStartButton('loading');
+      }
+    } catch (e) {}
+  })();
 
   // Default GitHub repo (used when the page is not served from *.github.io, e.g. opened locally)
   const DEFAULT_GH_OWNER = 'minhhoangtruong010809-a11y';
@@ -874,7 +945,8 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     if (state.roomLoading) return 'Đang tải bộ đề phòng, vui lòng chờ...';
     if (state.roomError) return 'Không tải được phòng từ link này. Hãy bấm "🔄 Thử tải lại" hoặc báo Admin.';
     if (state.roomClosed) return `Phòng "${state.roomTitle || state.pendingDeckSlug}" đang ĐÓNG — chờ Admin bấm Mở link.`;
-    if (!state.isLockedRoom) return 'Chưa tải được bộ đề của phòng.';
+    if (!state.isLockedRoom || !state.roomLoaded) return 'Chưa tải được bộ đề của phòng.';
+    if (!state.questions || state.questions.length === 0) return 'Bộ đề của phòng đang trống.';
     return '';
   }
 
@@ -918,7 +990,7 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         setStartButton('closed');
         return;
       }
-      if (state.isLockedRoom) {
+      if (state.isLockedRoom && state.roomLoaded) {
         roomBanner.classList.remove('hidden');
         document.getElementById('lobby-room-banner-title').textContent =
           `${state.roomTitle} (${state.questions.length} câu) — Bấm Bắt Đầu để chơi ngay!`;
@@ -961,12 +1033,33 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     }
   }
 
-  function applyRoomPayload(payload, lockAsPlayer = true) {
+  // Sync #select-subject with state.subject (appending a fallback option if not in built-in options)
+  function syncSubjectSelect() {
+    const sel = document.getElementById('select-subject');
+    if (!sel) return;
+    const val = state.subject || 'Môn khác';
+    let opt = Array.from(sel.options).find(o => o.value === val);
+    if (!opt) {
+      opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = `📚 ${val} (Từ bộ đề)`;
+      opt.dataset.dynamic = '1';
+      sel.appendChild(opt);
+    }
+    sel.value = val;
+  }
+
+  function applyRoomPayload(payload, lockAsPlayer = true, opts = {}) {
     if (!payload || !payload.questions || !Array.isArray(payload.questions) || payload.questions.length === 0) {
       throw new Error('Invalid');
     }
     state.roomTitle = payload.roomTitle || 'Phòng Bạn Bè';
     state.subject = payload.subject || 'Môn khác';
+    syncSubjectSelect();
+    state.isCustomUpload = true;
+    state.deckSource = opts.source || (lockAsPlayer ? 'room-code' : 'upload');
+    state.activeDeckSlug = opts.slug || '';
+    state.roomLoaded = true;
     if (payload.biome) {
       state.biome = payload.biome;
       const bSel = document.getElementById('select-biome');
@@ -974,7 +1067,7 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     }
     state.maxHp = Math.min(7, Math.max(5, Number(payload.maxHp) || 6));
     state.timeLimitSec = Math.max(60, Number(payload.timeLimitSec) || 300);
-    state.questions = payload.questions;
+    state.questions = JSON.parse(JSON.stringify(payload.questions));
     if (lockAsPlayer) {
       state.isLockedRoom = true;
       state.isAdmin = false;
@@ -987,7 +1080,7 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     const bin = atob(raw);
     const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
     const payload = JSON.parse(new TextDecoder().decode(bytes));
-    applyRoomPayload(payload, lockAsPlayer);
+    applyRoomPayload(payload, lockAsPlayer, { source: 'room-code' });
   }
 
   function sanitizeSlug(str) {
@@ -1004,8 +1097,14 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     return !!(p && typeof p === 'object' && Array.isArray(p.questions) && p.questions.length > 0);
   }
 
-  // Fetch <slug>.json with multiple fallbacks:
-  // raw.githubusercontent (fresh) -> GitHub Contents API (fresh) -> GitHub Pages -> /de/ folder -> case-insensitive repo scan
+  function questionsSignature(qs) {
+    return (qs || []).map(q => `${q.role}|${q.type}|${q.answer}|${String(q.text || '').slice(0, 80)}`).join('\n');
+  }
+
+  // Fetch <slug>.json — freshness first:
+  // 1) GitHub Contents API (with Admin token if available, cache: 'no-store') + git blob by sha for files > 1MB
+  // 2) GitHub Pages (pagesDir) & raw.githubusercontent.com fallback only when Contents API fails or rate-limits
+  // 3) Case-insensitive repo scan fallback
   async function fetchDeckPayload(rawSlug) {
     const slug = String(rawSlug || '').trim().replace(/\.json$/i, '');
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(slug)) {
@@ -1015,8 +1114,28 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     const bust = () => `v=${Date.now()}`;
     const tried = [];
     let rateLimited = false;
+    let apiUnavailable = false;
     let networkFails = 0;
     let attempts = 0;
+    let foundSha = '';
+    let foundPath = '';
+    let token = getStoredGhToken();
+
+    const makeApiHeaders = (useToken = true) => {
+      const h = { Accept: 'application/vnd.github+json' };
+      if (useToken && token) h.Authorization = `Bearer ${token}`;
+      return h;
+    };
+
+    const apiFetch = async (url) => {
+      let res = await fetch(url, { cache: 'no-store', headers: makeApiHeaders(true) });
+      // If a stale/expired token is in localStorage, retry unauthenticated for public repos
+      if (res.status === 401 && token) {
+        token = '';
+        res = await fetch(url, { cache: 'no-store', headers: makeApiHeaders(false) });
+      }
+      return res;
+    };
 
     const parseDeckText = (text, label) => {
       let data = null;
@@ -1038,61 +1157,74 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       }
     };
 
+    const encodePath = (p) => String(p).split('/').map(encodeURIComponent).join('/');
+
     const tryApiFile = async (path, label) => {
+      if (rateLimited && !token) { tried.push(`${label}: bỏ qua (API giới hạn)`); return null; }
       attempts++;
       try {
-        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}&${bust()}`, {
-          cache: 'no-store',
-          headers: { Accept: 'application/vnd.github+json' }
-        });
-        if (res.status === 403 || res.status === 429) rateLimited = true;
+        const res = await apiFetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodePath(path)}?ref=${branch}&${bust()}`);
+        if (res.status === 403 || res.status === 429) { rateLimited = true; apiUnavailable = true; }
+        else if (res.status >= 500) { apiUnavailable = true; }
         if (!res.ok) { tried.push(`${label}: HTTP ${res.status}`); return null; }
         const meta = await res.json();
+        let data = null;
         if (meta && meta.encoding === 'base64' && meta.content) {
-          return parseDeckText(decodeBase64Utf8(meta.content), label);
+          data = parseDeckText(decodeBase64Utf8(meta.content), label);
+        } else if (meta && meta.sha) {
+          // Files > 1MB omit inline content in Contents API; Git Blobs API is SHA-addressed and never stale
+          try {
+            const br = await apiFetch(`https://api.github.com/repos/${owner}/${repo}/git/blobs/${meta.sha}`);
+            if (br.ok) {
+              const blob = await br.json();
+              if (blob && blob.content) data = parseDeckText(decodeBase64Utf8(blob.content), `${label}:blob`);
+            } else if (br.status === 403 || br.status === 429) {
+              rateLimited = true;
+              apiUnavailable = true;
+            }
+          } catch (e) {}
         }
-        if (meta && meta.download_url) {
-          const r = await fetch(`${meta.download_url}?${bust()}`, { cache: 'no-store' });
+        if (!data && meta && meta.download_url) {
+          const r = await fetch(`${meta.download_url}${meta.download_url.includes('?') ? '&' : '?'}${bust()}`, { cache: 'no-store' });
           if (!r.ok) { tried.push(`${label}: HTTP ${r.status}`); return null; }
-          return parseDeckText(await r.text(), label);
+          data = parseDeckText(await r.text(), label);
         }
-        tried.push(`${label}: phản hồi không hợp lệ`);
-        return null;
+        if (!data) { tried.push(`${label}: phản hồi không hợp lệ`); return null; }
+        foundSha = meta.sha || '';
+        foundPath = meta.path || path;
+        return data;
       } catch (e) {
         networkFails++;
+        apiUnavailable = true;
         tried.push(`${label}: lỗi mạng`);
         return null;
       }
     };
 
     const listApiDir = async (dir) => {
+      if (rateLimited && !token) return null;
       attempts++;
       try {
-        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents${dir ? '/' + dir : ''}?ref=${branch}&${bust()}`, {
-          cache: 'no-store',
-          headers: { Accept: 'application/vnd.github+json' }
-        });
-        if (res.status === 403 || res.status === 429) rateLimited = true;
+        const res = await apiFetch(`https://api.github.com/repos/${owner}/${repo}/contents${dir ? '/' + encodePath(dir) : ''}?ref=${branch}&${bust()}`);
+        if (res.status === 403 || res.status === 429) { rateLimited = true; apiUnavailable = true; }
         if (!res.ok) return null;
         const items = await res.json();
         return Array.isArray(items) ? items : null;
       } catch (e) {
         networkFails++;
+        apiUnavailable = true;
         return null;
       }
     };
 
     const rawBase = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}`;
-    let payload =
-      await tryUrl(`${rawBase}/${slug}.json?${bust()}`, 'raw') ||
-      await tryApiFile(`${slug}.json`, 'api');
-    if (!payload && pagesDir) payload = await tryUrl(`${pagesDir}/${slug}.json?${bust()}`, 'pages');
-    if (!payload) payload = await tryUrl(`${rawBase}/de/${slug}.json?${bust()}`, 'raw/de');
-    if (!payload && pagesDir) payload = await tryUrl(`${pagesDir}/de/${slug}.json?${bust()}`, 'pages/de');
+    // 1) GitHub Contents API first (always fresh, bypasses Fastly 5-min raw CDN cache)
+    let payload = await tryApiFile(`${slug}.json`, 'api');
+    if (!payload) payload = await tryApiFile(`de/${slug}.json`, 'api/de');
 
-    // Case-insensitive fallback (e.g. link ?de=oxyz but file is Oxyz.json)
+    // 2) Case-insensitive API scan (e.g. ?de=oxyz when file is Oxyz.json)
     let jsonFilesOnRepo = null;
-    if (!payload) {
+    if (!payload && !apiUnavailable) {
       const target = `${slug.toLowerCase()}.json`;
       const rootItems = await listApiDir('');
       if (rootItems) {
@@ -1108,6 +1240,12 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         }
       }
     }
+
+    // 3) Fallback to pagesDir (local/custom host) and raw.githubusercontent.com (when API failed/rate-limited)
+    if (!payload && pagesDir) payload = await tryUrl(`${pagesDir}/${slug}.json?${bust()}`, 'pages');
+    if (!payload && apiUnavailable) payload = await tryUrl(`${rawBase}/${slug}.json?${bust()}`, 'raw');
+    if (!payload && pagesDir) payload = await tryUrl(`${pagesDir}/de/${slug}.json?${bust()}`, 'pages/de');
+    if (!payload && apiUnavailable) payload = await tryUrl(`${rawBase}/de/${slug}.json?${bust()}`, 'raw/de');
 
     if (!payload) {
       let msg;
@@ -1127,11 +1265,11 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       err.details = tried;
       throw err;
     }
-    return { slug, payload };
+    return { slug, payload, sha: foundSha, path: foundPath || `${slug}.json` };
   }
 
   async function loadRoomFromGitHub(rawSlug, lockAsPlayer = true) {
-    const { slug, payload } = await fetchDeckPayload(rawSlug);
+    const { slug, payload, sha, path } = await fetchDeckPayload(rawSlug);
     state.pendingDeckSlug = slug;
     // Only an explicit "isOpen": true lets players in
     if (lockAsPlayer && payload.isOpen !== true) {
@@ -1140,13 +1278,15 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       state.roomError = '';
       state.isLockedRoom = false;
       state.isAdmin = false;
+      state.roomLoaded = false;
+      state.questions = [];
       applyRoleUI();
-      return { closed: true, title: state.roomTitle };
+      return { closed: true, title: state.roomTitle, slug, payload, sha, path };
     }
     state.roomClosed = false;
     state.roomError = '';
-    applyRoomPayload(payload, lockAsPlayer);
-    return { closed: false, title: state.roomTitle };
+    applyRoomPayload(payload, lockAsPlayer, { source: 'github', slug });
+    return { closed: false, title: state.roomTitle, slug, payload, sha, path };
   }
 
   // Strict loader used by ?de=<slug> links, the "Thử tải lại" / "Kiểm tra lại" buttons and the join box
@@ -1156,6 +1296,9 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     state.pendingDeckSlug = String(rawSlug || '').trim().replace(/\.json$/i, '');
     state.roomLoading = true;
     state.roomError = '';
+    state.roomLoaded = false;
+    state.isLockedRoom = false;
+    state.questions = [];
     applyRoleUI();
     try {
       const res = await loadRoomFromGitHub(rawSlug, true);
@@ -1175,6 +1318,8 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       state.roomLoading = false;
       state.roomClosed = false;
       state.isLockedRoom = false;
+      state.roomLoaded = false;
+      state.questions = [];
       state.roomError = (e && e.message) || `Không tải được file "${state.pendingDeckSlug}.json".`;
       applyRoleUI();
       showToast(state.roomError, 'error');
@@ -1226,13 +1371,16 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
   // ==================== TOAST HELPER ====================
   function showToast(msg, tone = 'info') {
     const container = document.getElementById('toast-container');
+    while (container.children.length >= 4) {
+      container.removeChild(container.firstElementChild);
+    }
     const div = document.createElement('div');
     const colors = {
       info: 'bg-slate-900/95 border-amber-500/70 text-amber-100',
       success: 'bg-emerald-950/95 border-emerald-500 text-emerald-100',
       error: 'bg-rose-950/95 border-rose-500 text-rose-100'
     };
-    div.className = `px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-xl transition-all duration-300 ${colors[tone] || colors.info}`;
+    div.className = `px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-xl transition-all duration-300 break-words ${colors[tone] || colors.info}`;
     div.textContent = msg;
     container.appendChild(div);
     setTimeout(() => {
@@ -1374,10 +1522,44 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
   }
 
   // ==================== ADMIN SCREEN RENDERING ====================
+  function renderDeckSourceBadge() {
+    const el = document.getElementById('admin-deck-source');
+    if (!el) return;
+    const base = 'text-xs font-semibold px-3 py-2 rounded-lg border break-words ';
+    const n = (state.questions || []).length;
+    let cls, label;
+    if (n === 0) {
+      cls = 'bg-slate-900/90 border-slate-600 text-slate-300';
+      label = state.pendingDeckSlug
+        ? `⚠️ Bộ đề đang trống (chưa tải được mã đề "${state.pendingDeckSlug}") — hãy tải file Word (.docx) hoặc chọn mã đề bên dưới`
+        : '⚠️ Bộ đề đang trống — hãy tải file Word (.docx) hoặc chọn môn mẫu';
+    } else if (state.deckSource === 'github') {
+      cls = 'bg-sky-950/80 border-sky-500/60 text-sky-200';
+      label = `☁️ Mã đề GitHub đang sửa: ${state.activeDeckSlug || '(chưa đặt mã)'} — ${state.roomTitle} (${n} câu)`;
+    } else if (state.deckSource === 'upload') {
+      cls = 'bg-emerald-950/80 border-emerald-500/60 text-emerald-200';
+      label = `📄 File Word đã tải: ${state.roomTitle}${state.activeDeckSlug ? ` (mã đề cục bộ: ${state.activeDeckSlug})` : ''} (${n} câu)`;
+    } else if (state.deckSource === 'room-code') {
+      cls = 'bg-indigo-950/80 border-indigo-500/60 text-indigo-200';
+      label = `🔐 Mã phòng nhập tay: ${state.roomTitle} (${n} câu)`;
+    } else {
+      cls = 'bg-amber-950/80 border-amber-500/70 text-amber-200';
+      label = `⚠️ Đề mẫu: ${state.subject} (${n} câu — chú ý: đây là bộ đề mẫu mặc định)`;
+    }
+    el.className = base + cls;
+    el.textContent = label;
+  }
+
+  let refreshDecksListUI = () => {};
+
   function renderAdminScreen() {
     document.getElementById('admin-hp').value = String(state.maxHp);
     document.getElementById('admin-time').value = String(state.timeLimitSec);
     document.getElementById('admin-room-title').value = state.roomTitle;
+    renderDeckSourceBadge();
+    refreshDecksListUI();
+    const qTotalEl = document.getElementById('admin-q-total');
+    if (qTotalEl) qTotalEl.textContent = String(state.questions.length);
 
     const counts = { small: 0, elite: 0, chest: 0, boss: 0 };
     state.questions.forEach(q => { if (counts[q.role] !== undefined) counts[q.role]++; });
@@ -1632,6 +1814,11 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     const blockReason = getStartBlockReason();
     if (blockReason) {
       showToast(blockReason, 'error');
+      applyRoleUI();
+      return;
+    }
+    if (isStrictRoomMode() && !state.roomLoaded) {
+      showToast('Chưa tải được bộ đề của phòng.', 'error');
       applyRoleUI();
       return;
     }
@@ -2837,6 +3024,10 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       if (SAMPLE_BANKS[state.subject]) {
         state.questions = JSON.parse(JSON.stringify(SAMPLE_BANKS[state.subject]));
         state.isCustomUpload = false;
+        state.deckSource = 'sample';
+        state.activeDeckSlug = '';
+        const slugInp = document.getElementById('input-github-slug');
+        if (slugInp) slugInp.value = '';
         state.roomTitle = `Đấu Trường ${state.subject} #01`;
         const badge = document.getElementById('upload-status-badge');
         badge.textContent = `Đang dùng đề mẫu (${state.questions.length} câu)`;
@@ -2867,6 +3058,10 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         }
         state.questions = qs;
         state.isCustomUpload = true;
+        state.deckSource = 'upload';
+        state.activeDeckSlug = '';
+        const slugInp = document.getElementById('input-github-slug');
+        if (slugInp) slugInp.value = '';
         state.roomTitle = file.name.replace(/\.[^.]+$/, '');
         document.getElementById('upload-status-badge').textContent = `Đã tải: ${file.name} (${qs.length} câu)`;
         showToast(`Đọc thành công ${qs.length} câu hỏi! Mở màn hình Admin để kiểm tra.`, 'success');
@@ -2940,17 +3135,31 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     };
     const closeAuthModal = () => document.getElementById('modal-admin-auth').classList.add('hidden');
 
-    document.getElementById('btn-admin-auth').addEventListener('click', () => {
+    document.getElementById('btn-admin-auth').addEventListener('click', async () => {
       if (state.isAdmin) {
         state.isAdmin = false;
         applyRoleUI();
         showToast('Đã khóa quyền Admin — quay về Chế độ Người chơi.', 'info');
+        if (state.roomLinkMode && state.roomLinkKind === 'de' && state.pendingDeckSlug) {
+          await loadDeckFromLink(state.pendingDeckSlug, { recheck: true });
+        } else if (state.roomLinkMode && state.roomLinkKind === 'room') {
+          try {
+            loadRoomFromCode(new URLSearchParams(window.location.search).get('room') || '', true);
+          } catch (e) {
+            state.questions = [];
+            state.roomLoaded = false;
+            state.isLockedRoom = false;
+            applyRoleUI();
+          }
+        }
       } else {
         openAuthModal();
       }
     });
     document.getElementById('btn-close-admin-auth').addEventListener('click', closeAuthModal);
     document.getElementById('btn-cancel-admin-auth').addEventListener('click', closeAuthModal);
+
+    let adminLoadPendingDeck = async () => {};
 
     const verifyAdminPass = async () => {
       const pw = document.getElementById('input-admin-pass').value;
@@ -2961,6 +3170,9 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         closeAuthModal();
         applyRoleUI();
         showToast('👑 Đã mở khóa quyền Admin! Bạn có thể tải đề Word và tạo link phòng.', 'success');
+        if (state.pendingDeckSlug) {
+          await adminLoadPendingDeck(state.pendingDeckSlug);
+        }
       } else {
         showToast('Mật khẩu Admin không đúng!', 'error');
       }
@@ -2977,6 +3189,10 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         return;
       }
       renderAdminScreen();
+      const slugInp = document.getElementById('input-github-slug');
+      if (slugInp && !slugInp.value.trim() && state.questions.length > 0) {
+        slugInp.value = state.activeDeckSlug || sanitizeSlug(state.roomTitle);
+      }
       updateGithubLinkPreview();
       syncDecksFromGitHub(true);
       showScreen('screen-admin');
@@ -2989,6 +3205,17 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       state.roomTitle = document.getElementById('admin-room-title').value.trim() || 'Phòng Phiêu Lưu';
     };
 
+    ['admin-hp', 'admin-time'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        syncAdminSettings();
+        renderDeckSourceBadge();
+      });
+    });
+    document.getElementById('admin-room-title').addEventListener('input', () => {
+      syncAdminSettings();
+      renderDeckSourceBadge();
+    });
+
     document.getElementById('btn-admin-play').addEventListener('click', () => {
       syncAdminSettings();
       startNewGame();
@@ -2996,6 +3223,23 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
 
     document.getElementById('btn-admin-share').addEventListener('click', () => {
       syncAdminSettings();
+      if (!state.questions || state.questions.length === 0) {
+        showToast('Bộ đề đang trống — không thể tạo link phòng.', 'error');
+        return;
+      }
+      if (state.deckSource === 'sample') {
+        const ok = confirm(`⚠️ Bạn đang chuẩn bị chia sẻ ĐỀ MẪU mặc định (Đề mẫu: ${state.subject}), KHÔNG phải file Word (.docx) hay mã đề riêng.\n\nBạn có chắc chắn muốn tạo link phòng từ đề mẫu này không?`);
+        if (!ok) return;
+      }
+      const hasImages = state.questions.some(q => Array.isArray(q.images) && q.images.length > 0);
+      if (hasImages) {
+        const okImg = confirm('🖼️ Bộ đề hiện tại có HÌNH ẢNH đính kèm.\nLink dạng ?room= sẽ LƯỢC BỎ hình ảnh để tránh vượt giới hạn độ dài URL.\n\nKhuyên dùng: Bấm "📦 Xuất đề GitHub (Link ngắn)" để tạo link ?de=<mã-đề> giữ nguyên đầy đủ hình ảnh.\n\nBạn vẫn muốn sao chép link ?room= (không có hình)?');
+        if (!okImg) return;
+      }
+      const activeEntry = state.activeDeckSlug ? state.decksRegistry[state.activeDeckSlug] : null;
+      if (activeEntry && questionsSignature(activeEntry.payload.questions) !== questionsSignature(state.questions)) {
+        showToast(`ℹ️ Link ?room= dùng bản đang sửa (${state.questions.length} câu). Nhớ bấm "➕ Lưu mã đề" nếu muốn cập nhật cả link ?de=${state.activeDeckSlug}.`, 'info');
+      }
       const payload = {
         roomTitle: state.roomTitle,
         subject: state.subject,
@@ -3026,7 +3270,6 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
 
     // GitHub Multi-Deck & Open/Close Link Manager
     const escDeckText = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const GH_TOKEN_KEY = 'fantasy_quiz_rpg_gh_token_v1';
     const LOCAL_DECKS_KEY = 'fantasy_quiz_rpg_local_decks_v1';
     const githubPanel = document.getElementById('admin-github-panel');
     const githubSlugInput = document.getElementById('input-github-slug');
@@ -3035,10 +3278,15 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     const githubTokenStatus = document.getElementById('github-token-status');
     const decksListEl = document.getElementById('admin-decks-list');
     const decksCountEl = document.getElementById('admin-decks-count');
+    const syncStatusEl = document.getElementById('github-sync-status');
+    const initialOpenSelect = document.getElementById('select-github-initial-open');
+    const decksSearchInput = document.getElementById('admin-decks-search');
+    const decksFiltersWrap = document.getElementById('admin-decks-filters');
+    let deckFilter = 'all';
+    let deckSearch = '';
+    const pendingActionBySlug = new Map(); // slug -> 'toggle' | 'delete'
 
-    const getGhToken = () => {
-      try { return localStorage.getItem(GH_TOKEN_KEY) || ''; } catch (e) { return ''; }
-    };
+    const getGhToken = getStoredGhToken;
 
     const refreshTokenUI = () => {
       const tk = getGhToken();
@@ -3069,6 +3317,22 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         localStorage.setItem(LOCAL_DECKS_KEY, JSON.stringify(obj));
       } catch (e) {
         showToast('Bộ nhớ trình duyệt đầy — không lưu được bản sao cục bộ (file .json vẫn tải/đẩy bình thường).', 'error');
+      }
+    };
+
+    // Internal local-only metadata (_localDirty, _ghSynced) is stripped automatically by cleanDeckPayload()
+    const saveLocalDeck = (slug, payload, flags = {}) => {
+      const m = loadLocalDecks();
+      m[slug] = { ...cleanDeckPayload(payload), ...flags };
+      saveLocalDecks(m);
+      return m[slug];
+    };
+
+    const removeLocalDeck = (slug) => {
+      const m = loadLocalDecks();
+      if (Object.prototype.hasOwnProperty.call(m, slug)) {
+        delete m[slug];
+        saveLocalDecks(m);
       }
     };
 
@@ -3119,96 +3383,250 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       hint.classList.remove('hidden');
     };
 
-    const pushDeckToGitHub = async (slug, payload, commitMsg) => {
-      const token = getGhToken();
-      if (!token) return false;
-      const { owner, repo, branch } = getRepoInfo();
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${slug}.json`;
-      const authHeaders = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
-      let sha;
-      try {
-        const getRes = await fetch(`${apiUrl}?ref=${branch}&t=${Date.now()}`, { headers: authHeaders, cache: 'no-store' });
-        if (getRes.ok) {
-          const meta = await getRes.json();
-          sha = meta && meta.sha;
-        } else if (getRes.status === 401) {
-          throw new Error('Token không hợp lệ hoặc đã hết hạn (401)');
-        }
-      } catch (e) {
-        if (e && e.message && e.message.includes('401')) throw e;
-      }
+    const encodeRepoPath = (p) => String(p).split('/').map(encodeURIComponent).join('/');
+    const ghAuthHeaders = (token) => ({ Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' });
 
-      let putRes;
+    const fetchRemoteSha = async (path, token) => {
+      const { owner, repo, branch } = getRepoInfo();
+      let res;
       try {
-        putRes = await fetch(apiUrl, {
-          method: 'PUT',
-          headers: { ...authHeaders, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: commitMsg || `Update ${slug}.json`,
-            content: encodeBase64Utf8(JSON.stringify(cleanDeckPayload(payload), null, 2)),
-            branch,
-            ...(sha ? { sha } : {})
-          })
+        res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeRepoPath(path)}?ref=${branch}&t=${Date.now()}`, {
+          headers: ghAuthHeaders(token),
+          cache: 'no-store'
         });
       } catch (e) {
-        throw new Error('Lỗi mạng khi gọi GitHub API');
+        return null;
+      }
+      if (res.status === 401) throw new Error('Token không hợp lệ hoặc đã hết hạn (401)');
+      if (res.status === 404) return '';
+      if (!res.ok) return null;
+      try {
+        const meta = await res.json();
+        return (meta && meta.sha) || '';
+      } catch (e) {
+        return null;
+      }
+    };
+
+    const describeGhError = async (res) => {
+      let errMsg = `GitHub HTTP ${res.status}`;
+      try {
+        const errData = await res.json();
+        if (errData && errData.message) errMsg = `${errData.message} (HTTP ${res.status})`;
+      } catch (e) {}
+      if (res.status === 401) errMsg += ' — Token không hợp lệ hoặc đã hết hạn';
+      else if (res.status === 403 || res.status === 404) errMsg += ' — kiểm tra Token có quyền Contents: Read & Write cho repo này';
+      else if (res.status === 409 || res.status === 422) errMsg += ' — xung đột phiên bản (SHA mismatch). Hãy bấm "🔄 Quét đề GitHub" rồi thử lại';
+      return errMsg;
+    };
+
+    // PUT <slug>.json using cached sha (avoids redundant GET), retries once on 409/422 conflict, returns new content.sha
+    const pushDeckToGitHub = async (slug, payload, commitMsg) => {
+      const token = getGhToken();
+      if (!token) return null;
+      const { owner, repo, branch } = getRepoInfo();
+      const entry = state.decksRegistry[slug];
+      const path = (entry && entry.path) || `${slug}.json`;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeRepoPath(path)}`;
+      const encodedContent = encodeBase64Utf8(JSON.stringify(cleanDeckPayload(payload), null, 2));
+
+      const doPut = async (sha) => {
+        try {
+          return await fetch(apiUrl, {
+            method: 'PUT',
+            headers: { ...ghAuthHeaders(token), 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: commitMsg || `Update ${slug}.json`,
+              content: encodedContent,
+              branch,
+              ...(sha ? { sha } : {})
+            })
+          });
+        } catch (e) {
+          throw new Error('Lỗi mạng khi gọi GitHub API');
+        }
+      };
+
+      let sha = (entry && entry.sha) || '';
+      if (!sha) {
+        const remoteSha = await fetchRemoteSha(path, token);
+        sha = remoteSha || '';
+      }
+
+      let putRes = await doPut(sha);
+      if (putRes.status === 409 || putRes.status === 422) {
+        const freshSha = await fetchRemoteSha(path, token);
+        if (freshSha !== null) {
+          putRes = await doPut(freshSha);
+        }
       }
       if (!putRes.ok) {
-        let errMsg = `GitHub HTTP ${putRes.status}`;
+        throw new Error(await describeGhError(putRes));
+      }
+
+      let newSha = '';
+      try {
+        const resData = await putRes.json();
+        newSha = (resData && resData.content && resData.content.sha) || '';
+      } catch (e) {}
+
+      if (state.decksRegistry[slug]) {
+        state.decksRegistry[slug].sha = newSha;
+        state.decksRegistry[slug].path = path;
+      }
+      return newSha;
+    };
+
+    // DELETE <slug>.json via GitHub Contents API (with sha & 409 retry; 404 treated as already deleted)
+    const deleteDeckFromGitHub = async (slug) => {
+      const token = getGhToken();
+      if (!token) throw new Error('Chưa lưu GitHub Token');
+      const { owner, repo, branch } = getRepoInfo();
+      const entry = state.decksRegistry[slug];
+      const path = (entry && entry.path) || `${slug}.json`;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeRepoPath(path)}`;
+
+      const doDelete = async (sha) => {
         try {
-          const errData = await putRes.json();
-          if (errData && errData.message) errMsg = `${errData.message} (HTTP ${putRes.status})`;
-        } catch (e) {}
-        if (putRes.status === 403 || putRes.status === 404) {
-          errMsg += ' — kiểm tra Token có quyền Contents: Read & Write cho repo này';
+          return await fetch(apiUrl, {
+            method: 'DELETE',
+            headers: { ...ghAuthHeaders(token), 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: `Delete deck ${slug}`,
+              sha,
+              branch
+            })
+          });
+        } catch (e) {
+          throw new Error('Lỗi mạng khi gọi GitHub API');
         }
-        throw new Error(errMsg);
+      };
+
+      let sha = (entry && entry.sha) || '';
+      if (!sha) {
+        const remoteSha = await fetchRemoteSha(path, token);
+        if (remoteSha === '') return true; // already absent on GitHub
+        if (!remoteSha) throw new Error('Không lấy được SHA của file trên GitHub');
+        sha = remoteSha;
+      }
+
+      let delRes = await doDelete(sha);
+      if (delRes.status === 409 || delRes.status === 422) {
+        const freshSha = await fetchRemoteSha(path, token);
+        if (freshSha === '') return true;
+        if (freshSha) delRes = await doDelete(freshSha);
+      }
+      if (delRes.status === 404) return true;
+      if (!delRes.ok) throw new Error(await describeGhError(delRes));
+      return true;
+    };
+
+    const normalizeSearch = (s) => String(s || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .toLowerCase();
+
+    const matchesDeckFilter = (entry) => {
+      const isOpen = entry.payload.isOpen === true;
+      if (deckFilter === 'open' && !isOpen) return false;
+      if (deckFilter === 'closed' && isOpen) return false;
+      if (deckFilter === 'github' && entry.source !== 'github') return false;
+      if (deckFilter === 'local' && entry.source !== 'local') return false;
+      if (deckSearch) {
+        const hay = normalizeSearch(`${entry.slug} ${entry.payload.roomTitle || ''}`);
+        if (!hay.includes(normalizeSearch(deckSearch))) return false;
       }
       return true;
     };
 
+    const renderDeckFilterPills = () => {
+      if (!decksFiltersWrap) return;
+      decksFiltersWrap.querySelectorAll('button[data-filter]').forEach(pill => {
+        const active = pill.dataset.filter === deckFilter;
+        pill.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${active
+          ? 'bg-emerald-600 border-emerald-400 text-white'
+          : 'bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700'}`;
+      });
+    };
+
     const renderDecksList = () => {
       const { baseUrl } = getRepoInfo();
-      const entries = Object.values(state.decksRegistry).sort((a, b) => a.slug.localeCompare(b.slug));
-      decksCountEl.textContent = String(entries.length);
-      if (entries.length === 0) {
+      const allEntries = Object.values(state.decksRegistry).sort((a, b) => a.slug.localeCompare(b.slug));
+      const entries = allEntries.filter(matchesDeckFilter);
+      decksCountEl.textContent = entries.length === allEntries.length
+        ? String(allEntries.length)
+        : `${entries.length}/${allEntries.length}`;
+      renderDeckFilterPills();
+
+      if (allEntries.length === 0) {
         decksListEl.innerHTML = '<div class="text-xs text-slate-400 italic bg-slate-900/60 p-3 rounded-lg border border-slate-800">Chưa có mã đề nào trong danh sách. Hãy bấm "➕ Lưu mã đề" hoặc "🔄 Quét đề GitHub".</div>';
+        return;
+      }
+      if (entries.length === 0) {
+        decksListEl.innerHTML = '<div class="text-xs text-slate-400 italic bg-slate-900/60 p-3 rounded-lg border border-slate-800">Không tìm thấy mã đề nào khớp từ khóa / bộ lọc hiện tại.</div>';
         return;
       }
       decksListEl.innerHTML = entries.map(entry => {
         const slug = escDeckText(entry.slug);
         const isOpen = entry.payload.isOpen === true;
+        const isActive = state.activeDeckSlug === entry.slug;
+        const pendingAct = pendingActionBySlug.get(entry.slug) || '';
+        const toggleBusy = pendingAct === 'toggle';
+        const deleteBusy = pendingAct === 'delete';
         const link = `${baseUrl}?de=${encodeURIComponent(entry.slug)}`;
         const qCount = (entry.payload.questions || []).length;
+        const activeBadge = isActive
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow-xs">✏️ Đang sửa</span>'
+          : '';
         const badgeSrc = entry.source === 'github'
           ? '<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[10px] font-semibold">☁️ GitHub</span>'
           : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold" title="Chỉ có trên máy này — chưa có trên repo GitHub">💻 Cục bộ</span>';
+        const dirtyBadge = entry.dirty && entry.source === 'github'
+          ? '<span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[10px] font-semibold" title="Có chỉnh sửa cục bộ chưa đẩy lên GitHub">Chưa đẩy</span>'
+          : '';
         const statusBadge = isOpen
           ? '<span class="px-2 py-0.5 rounded-full bg-emerald-900/90 text-emerald-200 border border-emerald-500/50 text-[10px] font-bold">🟢 Đang MỞ</span>'
           : '<span class="px-2 py-0.5 rounded-full bg-rose-900/90 text-rose-200 border border-rose-500/50 text-[10px] font-bold">🔴 Đang ĐÓNG</span>';
         const toggleBtn = isOpen
-          ? `<button data-action="toggle" data-slug="${slug}" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-[11px] font-bold text-white disabled:opacity-50">🔴 Đóng link</button>`
-          : `<button data-action="toggle" data-slug="${slug}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white disabled:opacity-50">🟢 Mở link</button>`;
+          ? `<button data-action="toggle" data-slug="${slug}" ${toggleBusy ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-[11px] font-bold text-white disabled:opacity-50">${toggleBusy ? '⏳ Đang cập nhật...' : '🔴 Đóng link'}</button>`
+          : `<button data-action="toggle" data-slug="${slug}" ${toggleBusy ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white disabled:opacity-50">${toggleBusy ? '⏳ Đang cập nhật...' : '🟢 Mở link'}</button>`;
+        const cardBorder = isActive
+          ? 'bg-amber-950/35 border-amber-400 ring-1 ring-amber-400/60'
+          : (isOpen ? 'bg-slate-950/80 border-emerald-700/70' : 'bg-slate-950/80 border-slate-700/80');
         return `
-          <div class="rounded-lg bg-slate-900/90 border ${isOpen ? 'border-emerald-700/70' : 'border-slate-700/80'} p-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-mono text-xs font-extrabold text-amber-300">${slug}</span>
-                ${badgeSrc}
-                ${statusBadge}
-                <span class="text-xs text-slate-200 font-semibold truncate">${escDeckText(entry.payload.roomTitle || entry.slug)}</span>
-                <span class="text-[11px] text-slate-400">(${qCount} câu)</span>
-              </div>
-              <div class="text-[11px] font-mono text-emerald-300/90 truncate mt-0.5 select-all">${escDeckText(link)}</div>
+          <div class="rounded-lg border ${cardBorder} p-2.5 space-y-1.5 transition-colors">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono text-xs font-extrabold text-amber-300">${slug}</span>
+              ${activeBadge}
+              ${badgeSrc}
+              ${dirtyBadge}
+              ${statusBadge}
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div class="text-xs text-slate-200 font-semibold truncate">
+              ${escDeckText(entry.payload.roomTitle || entry.slug)}
+              <span class="text-[11px] font-normal text-slate-400">(${qCount} câu)</span>
+            </div>
+            <div class="text-[11px] font-mono text-emerald-300/90 truncate select-all">${escDeckText(link)}</div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
               ${toggleBtn}
-              <button data-action="copy" data-slug="${slug}" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-semibold text-white">📋 Sao chép link</button>
+              <button data-action="copy" data-slug="${slug}" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-semibold text-white">📋 Link</button>
               <button data-action="load" data-slug="${slug}" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-slate-100">✏️ Sửa đề</button>
-              <button data-action="download" data-slug="${slug}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-200">⬇️ Tải .json</button>
+              <button data-action="download" data-slug="${slug}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-200">⬇️ .json</button>
+              <button data-action="delete" data-slug="${slug}" ${deleteBusy ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-800 border border-rose-600/50 text-[11px] font-semibold text-rose-200 disabled:opacity-50 ml-auto" title="Xóa mã đề này">${deleteBusy ? '⏳ Đang xóa...' : '🗑️ Xóa'}</button>
             </div>
           </div>`;
       }).join('');
+    };
+    refreshDecksListUI = renderDecksList;
+
+    const setSyncStatus = (text, tone = 'muted') => {
+      if (!syncStatusEl) return;
+      syncStatusEl.textContent = text;
+      syncStatusEl.className = `text-[11px] ${tone === 'ok' ? 'text-emerald-300 font-medium' : tone === 'err' ? 'text-rose-300 font-medium' : 'text-slate-400'}`;
+    };
+    const nowHMS = () => {
+      const d = new Date();
+      return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
     };
 
     let syncingDecks = false;
@@ -3217,64 +3635,193 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       syncingDecks = true;
       const syncBtn = document.getElementById('btn-sync-github-decks');
       if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = '⏳ Đang quét...'; }
+      setSyncStatus('Đang đồng bộ...', 'muted');
 
       // 1) Local decks created on this Admin machine
       const localMap = loadLocalDecks();
+      let localChanged = false;
       Object.entries(localMap).forEach(([slug, payload]) => {
         if (payload && Array.isArray(payload.questions)) {
           const prev = state.decksRegistry[slug];
-          state.decksRegistry[slug] = { slug, source: prev && prev.source === 'github' ? 'github' : 'local', payload };
+          state.decksRegistry[slug] = {
+            slug,
+            source: (prev && prev.source === 'github') || payload._ghSynced ? 'github' : 'local',
+            payload: cleanDeckPayload(payload),
+            sha: (prev && prev.sha) || '',
+            path: (prev && prev.path) || `${slug}.json`,
+            dirty: !!payload._localDirty
+          };
         }
       });
       renderDecksList();
 
-      // 2) Every <slug>.json on the GitHub repo root
+      // 2) Every <slug>.json on the GitHub repo root (freshness-first: API blob/content + sha, never raw CDN first)
       const { owner, repo, branch } = getRepoInfo();
-      const token = getGhToken();
-      const headers = { Accept: 'application/vnd.github+json' };
-      if (token) headers.Authorization = `Bearer ${token}`;
+      let token = getGhToken();
+      const makeHeaders = (useToken = true) => {
+        const h = { Accept: 'application/vnd.github+json' };
+        if (useToken && token) h.Authorization = `Bearer ${token}`;
+        return h;
+      };
+      const ghFetch = async (url) => {
+        let r = await fetch(url, { cache: 'no-store', headers: makeHeaders(true) });
+        if (r.status === 401 && token) {
+          token = '';
+          r = await fetch(url, { cache: 'no-store', headers: makeHeaders(false) });
+        }
+        return r;
+      };
+      const parseDeck = (text) => {
+        try {
+          const d = JSON.parse(String(text || '').replace(/^\uFEFF/, ''));
+          return isValidDeckPayload(d) ? d : null;
+        } catch (e) { return null; }
+      };
+      const fetchFreshDeckFromItem = async (it) => {
+        // Content-addressed Git Blob by it.sha: guaranteed 100% fresh and supports > 1MB decks
+        if (it.sha) {
+          try {
+            const br = await ghFetch(`https://api.github.com/repos/${owner}/${repo}/git/blobs/${it.sha}`);
+            if (br.ok) {
+              const blob = await br.json();
+              if (blob && blob.content) {
+                const parsed = parseDeck(decodeBase64Utf8(blob.content));
+                if (parsed) return parsed;
+              }
+            }
+          } catch (e) {}
+        }
+        // Fallback 1: Contents API file endpoint
+        try {
+          const cr = await ghFetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeRepoPath(it.path || it.name)}?ref=${branch}&t=${Date.now()}`);
+          if (cr.ok) {
+            const meta = await cr.json();
+            if (meta && meta.encoding === 'base64' && meta.content) {
+              const parsed = parseDeck(decodeBase64Utf8(meta.content));
+              if (parsed) return parsed;
+            }
+          }
+        } catch (e) {}
+        // Fallback 2 (when API rate-limited): download_url / raw with cache-busting
+        const dlUrl = it.download_url || `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodeURIComponent(it.name)}`;
+        try {
+          const rr = await fetch(`${dlUrl}${dlUrl.includes('?') ? '&' : '?'}v=${Date.now()}`, { cache: 'no-store' });
+          if (rr.ok) return parseDeck(await rr.text());
+        } catch (e) {}
+        return null;
+      };
+
       let found = 0;
+      let removed = 0;
       let ok = false;
+      let httpStatus = 0;
       try {
-        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents?ref=${branch}&t=${Date.now()}`, { cache: 'no-store', headers });
+        const res = await ghFetch(`https://api.github.com/repos/${owner}/${repo}/contents?ref=${branch}&t=${Date.now()}`);
+        httpStatus = res.status;
         if (res.ok) {
           const items = await res.json();
           if (Array.isArray(items)) {
             ok = true;
             const jsonItems = items.filter(it => it.type === 'file' && /\.json$/i.test(it.name));
+            const remoteSlugs = new Set(jsonItems.map(it => it.name.replace(/\.json$/i, '')));
+
             await Promise.all(jsonItems.map(async it => {
               const slug = it.name.replace(/\.json$/i, '');
-              try {
-                const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodeURIComponent(it.name)}?v=${Date.now()}`, { cache: 'no-store' });
-                if (!r.ok) return;
-                const data = JSON.parse((await r.text()).replace(/^\uFEFF/, ''));
-                if (!data || !Array.isArray(data.questions)) return;
-                found++;
-                const local = localMap[slug];
-                // Keep the newer copy (local edit may be newer than a cached raw file)
-                const useLocal = local && Number(local.updatedAt || 0) > Number(data.updatedAt || 0);
-                state.decksRegistry[slug] = { slug, source: 'github', payload: useLocal ? local : data };
-              } catch (e) {}
+              const data = await fetchFreshDeckFromItem(it);
+              if (!data) return;
+              found++;
+              const local = localMap[slug];
+              const useLocal = !!(local && local._localDirty && Number(local.updatedAt || 0) > Number(data.updatedAt || 0));
+              state.decksRegistry[slug] = {
+                slug,
+                source: 'github',
+                payload: useLocal ? cleanDeckPayload(local) : cleanDeckPayload(data),
+                sha: it.sha || '',
+                path: it.path || it.name,
+                dirty: useLocal
+              };
+              if (local && !useLocal) {
+                localMap[slug] = { ...cleanDeckPayload(data), _ghSynced: true, _localDirty: false };
+                localChanged = true;
+              }
             }));
+
+            // Reconcile deleted GitHub files when full repo scan succeeded
+            Object.keys(state.decksRegistry).forEach(slug => {
+              if (remoteSlugs.has(slug)) return;
+              const entry = state.decksRegistry[slug];
+              if (entry.path && entry.path.includes('/')) return;
+              const local = localMap[slug];
+              if (local && local._localDirty) {
+                entry.source = 'local';
+                entry.sha = '';
+                return;
+              }
+              if (entry.source === 'github' || (local && local._ghSynced)) {
+                delete state.decksRegistry[slug];
+                if (local) { delete localMap[slug]; localChanged = true; }
+                if (state.activeDeckSlug === slug && state.deckSource === 'github') state.deckSource = 'upload';
+                removed++;
+              }
+            });
           }
         } else if (!silent) {
           showToast(`GitHub API trả về HTTP ${res.status} — đang hiển thị danh sách cục bộ.`, 'info');
         }
       } catch (e) {}
+      if (localChanged) saveLocalDecks(localMap);
       renderDecksList();
+      renderDeckSourceBadge();
+      setSyncStatus(
+        ok ? `Cập nhật lúc ${nowHMS()}` : `Lỗi quét${httpStatus ? ` (HTTP ${httpStatus})` : ''} lúc ${nowHMS()}`,
+        ok ? 'ok' : 'err'
+      );
       if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = '🔄 Quét đề GitHub'; }
       syncingDecks = false;
       if (!silent) {
         showToast(ok
-          ? `Đã quét repo: ${found} mã đề trên GitHub, tổng ${Object.keys(state.decksRegistry).length} mã đề trong danh sách.`
+          ? `Đã quét repo: ${found} mã đề trên GitHub${removed ? ` (đã gỡ ${removed} mã đề không còn trên repo)` : ''}, tổng ${Object.keys(state.decksRegistry).length} mã đề.`
           : 'Không thể quét repo GitHub lúc này, đang hiển thị danh sách cục bộ.', ok ? 'success' : 'info');
       }
     };
 
     const updateGithubLinkPreview = () => {
-      const slug = sanitizeSlug(githubSlugInput.value);
+      const raw = githubSlugInput.value.trim();
       const { baseUrl } = getRepoInfo();
-      githubLinkOutput.value = `${baseUrl}?de=${slug}`;
+      githubLinkOutput.value = raw ? `${baseUrl}?de=${sanitizeSlug(raw)}` : '';
+    };
+
+    // Immediately load the real ?de=<slug> deck when Admin unlocks Admin mode on a room URL (prevents sample overwrite)
+    adminLoadPendingDeck = async (slug) => {
+      showToast(`⏳ Đang tải mã đề "${slug}" cho Admin kiểm tra...`, 'info');
+      try {
+        const res = await loadRoomFromGitHub(slug, false);
+        const prev = state.decksRegistry[res.slug] || {};
+        state.decksRegistry[res.slug] = {
+          ...prev,
+          slug: res.slug,
+          source: 'github',
+          payload: cleanDeckPayload(res.payload),
+          sha: res.sha || prev.sha || '',
+          path: res.path || `${res.slug}.json`,
+          dirty: false
+        };
+        githubSlugInput.value = res.slug;
+        initialOpenSelect.value = String(res.payload.isOpen === true);
+        updateGithubLinkPreview();
+        renderAdminScreen();
+        renderDecksList();
+        showToast(`👑 Đã nạp mã đề "${res.slug}" (${state.questions.length} câu, ${res.payload.isOpen === true ? '🟢 Đang MỞ' : '🔴 Đang ĐÓNG'}) vào trình sửa Admin.`, 'success');
+      } catch (e) {
+        state.questions = [];
+        state.roomLoaded = false;
+        state.deckSource = 'sample';
+        state.activeDeckSlug = '';
+        githubSlugInput.value = sanitizeSlug(slug);
+        updateGithubLinkPreview();
+        renderAdminScreen();
+        showToast(`Không tải được mã đề "${slug}": ${(e && e.message) || 'lỗi'} — Đã giữ bộ đề trống để tránh ghi đè đề mẫu.`, 'error');
+      }
     };
 
     refreshTokenUI();
@@ -3296,21 +3843,44 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
 
     document.getElementById('btn-sync-github-decks').addEventListener('click', () => syncDecksFromGitHub(false));
 
+    if (decksSearchInput) {
+      decksSearchInput.addEventListener('input', () => {
+        deckSearch = decksSearchInput.value.trim();
+        renderDecksList();
+      });
+    }
+    if (decksFiltersWrap) {
+      decksFiltersWrap.addEventListener('click', (e) => {
+        const pill = e.target.closest('button[data-filter]');
+        if (!pill) return;
+        deckFilter = pill.dataset.filter;
+        renderDecksList();
+      });
+    }
+
     document.getElementById('btn-admin-github-toggle').addEventListener('click', () => {
       syncAdminSettings();
-      if (!githubSlugInput.value.trim()) {
-        githubSlugInput.value = sanitizeSlug(state.roomTitle);
+      if (!githubSlugInput.value.trim() && state.questions.length > 0) {
+        githubSlugInput.value = state.activeDeckSlug || sanitizeSlug(state.roomTitle);
       }
       updateGithubLinkPreview();
-      githubPanel.classList.toggle('hidden');
-      if (!githubPanel.classList.contains('hidden')) {
-        githubPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+      if (isDesktop) {
+        // Keep the 2-column desktop layout balanced (never collapse into an empty void)
+        githubPanel.classList.remove('max-lg:hidden');
+        githubSlugInput.focus();
         syncDecksFromGitHub(true);
+      } else {
+        githubPanel.classList.toggle('max-lg:hidden');
+        if (!githubPanel.classList.contains('max-lg:hidden')) {
+          githubPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          syncDecksFromGitHub(true);
+        }
       }
     });
 
     document.getElementById('btn-admin-github-close').addEventListener('click', () => {
-      githubPanel.classList.add('hidden');
+      githubPanel.classList.add('max-lg:hidden');
     });
 
     document.getElementById('btn-close-manual-hint').addEventListener('click', () => {
@@ -3321,12 +3891,17 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
 
     document.getElementById('btn-copy-github-link').addEventListener('click', () => {
       updateGithubLinkPreview();
+      if (!githubLinkOutput.value) {
+        showToast('Hãy nhập Mã đề trước khi sao chép link.', 'error');
+        githubSlugInput.focus();
+        return;
+      }
       copyText(githubLinkOutput.value, 'Đã sao chép LINK NGẮN!');
     });
 
     const buildCurrentDeckPayload = () => {
       syncAdminSettings();
-      const isOpen = document.getElementById('select-github-initial-open').value === 'true';
+      const isOpen = initialOpenSelect.value === 'true';
       return {
         roomTitle: state.roomTitle,
         subject: state.subject,
@@ -3335,14 +3910,14 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         timeLimitSec: state.timeLimitSec,
         isOpen,
         updatedAt: Date.now(),
-        questions: state.questions
+        questions: JSON.parse(JSON.stringify(state.questions))
       };
     };
 
     document.getElementById('btn-save-deck-entry').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       if (!githubSlugInput.value.trim()) {
-        showToast('Hãy nhập Mã đề (vd: oxyz, toan12-buoi2) trước khi lưu.', 'error');
+        showToast('Hãy nhập Mã đề (vd: oxyz, toan12-de1) trước khi lưu.', 'error');
         githubSlugInput.focus();
         return;
       }
@@ -3351,24 +3926,47 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         return;
       }
       const slug = sanitizeSlug(githubSlugInput.value);
+      if (state.deckSource === 'sample') {
+        const okSample = confirm(`⚠️ Bạn đang lưu ĐỀ MẪU mặc định (Đề mẫu: ${state.subject}), KHÔNG phải file Word (.docx) hay bộ đề riêng.\n\nBạn có chắc chắn muốn lưu đề mẫu này vào mã đề "${slug}" không?`);
+        if (!okSample) return;
+      }
       githubSlugInput.value = slug;
       updateGithubLinkPreview();
       const payload = buildCurrentDeckPayload();
-      const localMap = loadLocalDecks();
-      localMap[slug] = payload;
-      saveLocalDecks(localMap);
       const prev = state.decksRegistry[slug];
-      state.decksRegistry[slug] = { slug, source: prev && prev.source === 'github' ? 'github' : 'local', payload };
+      const prevLocal = loadLocalDecks()[slug];
+      saveLocalDeck(slug, payload, {
+        _localDirty: true,
+        _ghSynced: !!(prevLocal && prevLocal._ghSynced) || !!(prev && prev.source === 'github')
+      });
+      state.decksRegistry[slug] = {
+        slug,
+        source: prev && prev.source === 'github' ? 'github' : 'local',
+        payload: cleanDeckPayload(payload),
+        sha: (prev && prev.sha) || '',
+        path: (prev && prev.path) || `${slug}.json`,
+        dirty: true
+      };
+      state.activeDeckSlug = slug;
+      if (state.deckSource === 'sample' || state.deckSource === 'room-code') {
+        state.deckSource = state.decksRegistry[slug].source === 'github' ? 'github' : 'upload';
+      }
       renderDecksList();
+      renderDeckSourceBadge();
 
       if (getGhToken()) {
         btn.disabled = true;
         const oldLabel = btn.textContent;
         btn.textContent = '⏳ Đang đẩy...';
         try {
-          await pushDeckToGitHub(slug, payload, `Save deck ${slug} (isOpen=${payload.isOpen})`);
+          const newSha = await pushDeckToGitHub(slug, payload, `Save deck ${slug} (isOpen=${payload.isOpen})`);
           state.decksRegistry[slug].source = 'github';
+          state.decksRegistry[slug].dirty = false;
+          if (newSha) state.decksRegistry[slug].sha = newSha;
+          saveLocalDeck(slug, payload, { _localDirty: false, _ghSynced: true });
+          state.deckSource = 'github';
           renderDecksList();
+          renderDeckSourceBadge();
           showToast(`☁️ Đã đẩy "${slug}.json" lên GitHub (${payload.isOpen ? '🟢 Đang MỞ' : '🔴 Đang ĐÓNG'})! Link: ?de=${slug}`, 'success');
         } catch (err) {
           showToast(`Lỗi đẩy GitHub: ${err.message}. Đã lưu cục bộ & tải file .json dự phòng.`, 'error');
@@ -3386,6 +3984,11 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     });
 
     document.getElementById('btn-download-github-json').addEventListener('click', () => {
+      if (!githubSlugInput.value.trim()) {
+        showToast('Hãy nhập Mã đề trước khi tải file .json.', 'error');
+        githubSlugInput.focus();
+        return;
+      }
       const slug = sanitizeSlug(githubSlugInput.value);
       githubSlugInput.value = slug;
       updateGithubLinkPreview();
@@ -3394,6 +3997,18 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       showToast(`Đã tải file "${slug}.json" (${payload.isOpen ? 'Đang MỞ' : 'Đang ĐÓNG'})!`, 'success');
     });
 
+    const cleanupDeletedActiveSlug = (slug) => {
+      if (state.activeDeckSlug === slug) {
+        state.activeDeckSlug = '';
+        if (state.deckSource === 'github') state.deckSource = 'upload';
+        if (githubSlugInput.value.trim() === slug) {
+          githubSlugInput.value = '';
+          updateGithubLinkPreview();
+        }
+        renderDeckSourceBadge();
+      }
+    };
+
     decksListEl.addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
@@ -3401,7 +4016,7 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
       const slug = btn.dataset.slug;
       const entry = state.decksRegistry[slug];
       if (!entry) return;
-      const { baseUrl } = getRepoInfo();
+      const { baseUrl, owner, repo, branch } = getRepoInfo();
 
       if (action === 'copy') {
         copyText(`${baseUrl}?de=${encodeURIComponent(slug)}`, `Đã sao chép link mã đề "${slug}"!`);
@@ -3410,52 +4025,100 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
         showToast(`Đã tải "${slug}.json".`, 'success');
       } else if (action === 'load') {
         try {
-          applyRoomPayload(entry.payload, false);
+          applyRoomPayload(entry.payload, false, { source: entry.source === 'github' ? 'github' : 'upload', slug });
         } catch (err) {
           showToast(`Mã đề "${slug}" không có câu hỏi hợp lệ.`, 'error');
           return;
         }
         githubSlugInput.value = slug;
-        document.getElementById('select-github-initial-open').value = String(entry.payload.isOpen === true);
+        initialOpenSelect.value = String(entry.payload.isOpen === true);
         updateGithubLinkPreview();
         renderAdminScreen();
-        showToast(`Đã nạp mã đề "${slug}" (${entry.payload.questions.length} câu) vào trình chỉnh sửa. Sửa xong bấm "➕ Lưu mã đề".`, 'success');
+        showToast(`Đã nạp mã đề "${slug}" (${state.questions.length} câu) vào trình chỉnh sửa. Sửa xong bấm "➕ Lưu mã đề".`, 'success');
         const qList = document.getElementById('admin-question-list');
-        if (qList) qList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (qList && !window.matchMedia('(min-width: 1024px)').matches) {
+          qList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       } else if (action === 'toggle') {
+        if (pendingActionBySlug.has(slug)) return;
         const prevOpen = entry.payload.isOpen === true;
         const nextOpen = !prevOpen;
-        const updated = { ...entry.payload, isOpen: nextOpen, updatedAt: Date.now() };
+        const updated = { ...cleanDeckPayload(entry.payload), isOpen: nextOpen, updatedAt: Date.now() };
 
         if (getGhToken()) {
+          // Disable ONLY the clicked button while the API request is in flight
+          pendingActionBySlug.set(slug, 'toggle');
           btn.disabled = true;
           btn.textContent = '⏳ Đang cập nhật...';
           try {
-            await pushDeckToGitHub(slug, updated, `${nextOpen ? 'Open' : 'Close'} room ${slug}`);
+            const newSha = await pushDeckToGitHub(slug, updated, `${nextOpen ? 'Open' : 'Close'} room ${slug}`);
             entry.payload = updated;
             entry.source = 'github';
-            const localMap = loadLocalDecks();
-            localMap[slug] = updated;
-            saveLocalDecks(localMap);
-            renderDecksList();
+            entry.dirty = false;
+            if (newSha) entry.sha = newSha;
+            saveLocalDeck(slug, updated, { _localDirty: false, _ghSynced: true });
+            if (state.activeDeckSlug === slug) initialOpenSelect.value = String(nextOpen);
             showToast(nextOpen
               ? `🟢 Đã MỞ link "${slug}" trên GitHub! Người chơi bấm "Kiểm tra lại" là vào được.`
               : `🔴 Đã ĐÓNG link "${slug}" trên GitHub!`, 'success');
           } catch (err) {
-            renderDecksList();
             showToast(`Lỗi cập nhật GitHub: ${err.message}. Trạng thái chưa thay đổi trên repo.`, 'error');
+          } finally {
+            pendingActionBySlug.delete(slug);
+            renderDecksList();
           }
         } else {
+          const prevLocal = loadLocalDecks()[slug];
           entry.payload = updated;
-          const localMap = loadLocalDecks();
-          localMap[slug] = updated;
-          saveLocalDecks(localMap);
+          entry.dirty = true;
+          saveLocalDeck(slug, updated, {
+            _localDirty: true,
+            _ghSynced: !!(prevLocal && prevLocal._ghSynced) || entry.source === 'github'
+          });
+          if (state.activeDeckSlug === slug) initialOpenSelect.value = String(nextOpen);
           renderDecksList();
           downloadDeckJsonFile(slug, updated);
           showManualUploadHint(slug);
           showToast(nextOpen
             ? `🟢 Đã chuyển "${slug}" sang MỞ và tải "${slug}.json" — hãy upload ghi đè lên GitHub để có hiệu lực.`
             : `🔴 Đã chuyển "${slug}" sang ĐÓNG và tải "${slug}.json" — hãy upload ghi đè lên GitHub để có hiệu lực.`, 'info');
+        }
+      } else if (action === 'delete') {
+        if (pendingActionBySlug.has(slug)) return;
+        const deckTitle = entry.payload.roomTitle || slug;
+        const repoPath = entry.path || `${slug}.json`;
+
+        if (entry.source === 'local') {
+          if (!confirm(`🗑️ Bạn có chắc muốn xóa mã đề cục bộ "${slug}" (${deckTitle}) khỏi trình duyệt này không?`)) return;
+          removeLocalDeck(slug);
+          delete state.decksRegistry[slug];
+          cleanupDeletedActiveSlug(slug);
+          renderDecksList();
+          showToast(`🗑️ Đã xóa mã đề cục bộ "${slug}".`, 'success');
+        } else if (getGhToken()) {
+          if (!confirm(`🗑️ XÓA mã đề GitHub "${slug}" (${deckTitle})?\n\nFile "${repoPath}" sẽ bị xóa trực tiếp trên repo "${owner}/${repo}" và link ?de=${slug} sẽ không còn vào được.`)) return;
+          pendingActionBySlug.set(slug, 'delete');
+          btn.disabled = true;
+          btn.textContent = '⏳ Đang xóa...';
+          try {
+            await deleteDeckFromGitHub(slug);
+            removeLocalDeck(slug);
+            delete state.decksRegistry[slug];
+            cleanupDeletedActiveSlug(slug);
+            showToast(`🗑️ Đã xóa "${repoPath}" trên GitHub và gỡ khỏi danh sách.`, 'success');
+          } catch (err) {
+            showToast(`Lỗi xóa trên GitHub: ${err.message}`, 'error');
+          } finally {
+            pendingActionBySlug.delete(slug);
+            renderDecksList();
+          }
+        } else {
+          if (!confirm(`⚠️ Chưa lưu GitHub Token nên không thể tự động xóa file trên repo.\n\nXóa bản lưu cục bộ của "${slug}" trên máy này? (Bạn cần xóa thủ công file "${repoPath}" trên GitHub.)`)) return;
+          removeLocalDeck(slug);
+          delete state.decksRegistry[slug];
+          cleanupDeletedActiveSlug(slug);
+          renderDecksList();
+          showToast(`Đã gỡ bản lưu cục bộ "${slug}". Vui lòng xóa thủ công file "${repoPath}" trên repo GitHub (${owner}/${repo}, nhánh ${branch}).`, 'info');
         }
       }
     });
@@ -3631,12 +4294,23 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     const deckParam = (params.get('de') || params.get('deck') || '').trim();
     const roomParam = params.get('room');
     const hasDeckKey = params.has('de') || params.has('deck');
+    const hasRoomKey = params.has('room');
+
+    if (hasDeckKey || hasRoomKey) {
+      state.roomLinkMode = true;
+      state.roomLoaded = false;
+      state.questions = [];
+      setStartButton('loading');
+    }
 
     if (hasDeckKey) {
       // Strict room mode: never fall back to the built-in sample decks
       state.roomLinkMode = true;
       state.roomLinkKind = 'de';
       if (!deckParam) {
+        state.roomLoading = false;
+        state.roomLoaded = false;
+        state.questions = [];
         state.roomError = 'Link phòng bị thiếu mã đề (dạng đúng: ?de=ma-de). Hãy xin Admin gửi lại link.';
         applyRoleUI();
         return;
@@ -3645,11 +4319,14 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     } else if (roomParam !== null) {
       state.roomLinkMode = true;
       state.roomLinkKind = 'room';
+      state.roomLoading = false;
       try {
         loadRoomFromCode(roomParam, true);
         showToast(`🏰 Đã tự động vào phòng "${state.roomTitle}"!`, 'success');
       } catch (e) {
         state.isLockedRoom = false;
+        state.roomLoaded = false;
+        state.questions = [];
         state.roomError = 'Link phòng (?room=...) không hợp lệ hoặc bị cắt ngắn khi gửi. Hãy xin Admin gửi lại link (nên dùng link ngắn ?de=ma-de).';
         applyRoleUI();
         showToast(state.roomError, 'error');
