@@ -1,51 +1,406 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-mood="tanggu">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hiệp Sĩ Tri Thức — Game 2D Fantasy Giải Đề</title>
+  <script>
+    try {
+      const savedMood = localStorage.getItem('fantasy_quiz_rpg_fusang_mood_v1');
+      if (savedMood === 'tanggu' || savedMood === 'eclipse' || savedMood === 'starry') {
+        document.documentElement.setAttribute('data-mood', savedMood);
+      }
+    } catch (e) {}
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    /* ==================== FUSANG & TEN SUNS DESIGN TOKENS ==================== */
+    :root,
+    html[data-mood="tanggu"] {
+      --fs-bg-deep: #061822;
+      --fs-bg-mid: #09212D;
+      --fs-bg-top: #0C2B36;
+      --fs-panel-top: rgba(11, 35, 47, 0.88);
+      --fs-panel-bot: rgba(6, 21, 30, 0.95);
+      --fs-card-bg: rgba(7, 25, 36, 0.78);
+      --fs-card-alt: rgba(10, 32, 44, 0.68);
+      --fs-input-bg: rgba(5, 17, 25, 0.93);
+      --fs-option-bg: #081E2A;
+      --fs-border-bronze: rgba(217, 174, 96, 0.36);
+      --fs-border-subtle: rgba(217, 174, 96, 0.22);
+      --fs-border-gold: rgba(245, 196, 81, 0.68);
+      --fs-bevel-light: rgba(252, 225, 156, 0.24);
+      --fs-text-ivory: #F7F1E1;
+      --fs-text-soft: #DFD5BE;
+      --fs-text-muted: #B8AE96;
+      --fs-title-gold: #FCE5A2;
+      --fs-title-glow: rgba(245, 196, 81, 0.26);
+      --fs-sun-bright: #F7CE65;
+      --fs-sun-core: #E09132;
+      --fs-sun-deep: #B5691D;
+      --fs-cta-ink: #1F1103;
+      --fs-halo-primary: rgba(245, 196, 81, 0.22);
+      --fs-halo-secondary: rgba(224, 145, 50, 0.12);
+      --fs-ring-stroke: rgba(229, 186, 105, 0.26);
+      --fs-mist-color: rgba(235, 184, 94, 0.12);
+      --fs-mote-color: #F7CE65;
+      --fs-scroll-track: #071923;
+      --fs-scroll-thumb: #B88032;
+    }
+
+    html[data-mood="eclipse"] {
+      --fs-bg-deep: #0B0810;
+      --fs-bg-mid: #130C15;
+      --fs-bg-top: #1B1118;
+      --fs-panel-top: rgba(27, 17, 25, 0.90);
+      --fs-panel-bot: rgba(12, 8, 16, 0.96);
+      --fs-card-bg: rgba(18, 11, 19, 0.80);
+      --fs-card-alt: rgba(25, 15, 24, 0.70);
+      --fs-input-bg: rgba(10, 7, 13, 0.94);
+      --fs-option-bg: #140D16;
+      --fs-border-bronze: rgba(226, 156, 98, 0.36);
+      --fs-border-subtle: rgba(224, 138, 92, 0.22);
+      --fs-border-gold: rgba(242, 182, 84, 0.72);
+      --fs-bevel-light: rgba(250, 202, 145, 0.24);
+      --fs-text-ivory: #F8EFE4;
+      --fs-text-soft: #E2D2C3;
+      --fs-text-muted: #BDA89A;
+      --fs-title-gold: #FAD79A;
+      --fs-title-glow: rgba(224, 90, 71, 0.30);
+      --fs-sun-bright: #F5C263;
+      --fs-sun-core: #DE6845;
+      --fs-sun-deep: #A43B28;
+      --fs-cta-ink: #1C0804;
+      --fs-halo-primary: rgba(224, 90, 71, 0.24);
+      --fs-halo-secondary: rgba(242, 182, 84, 0.14);
+      --fs-ring-stroke: rgba(240, 170, 108, 0.25);
+      --fs-mist-color: rgba(224, 90, 71, 0.12);
+      --fs-mote-color: #F2B654;
+      --fs-scroll-track: #100A13;
+      --fs-scroll-thumb: #C05A3E;
+    }
+
+    html[data-mood="starry"] {
+      --fs-bg-deep: #071426;
+      --fs-bg-mid: #0A1E35;
+      --fs-bg-top: #0E2942;
+      --fs-panel-top: rgba(13, 34, 57, 0.88);
+      --fs-panel-bot: rgba(7, 19, 36, 0.95);
+      --fs-card-bg: rgba(9, 25, 44, 0.80);
+      --fs-card-alt: rgba(12, 33, 56, 0.70);
+      --fs-input-bg: rgba(6, 16, 30, 0.94);
+      --fs-option-bg: #091B31;
+      --fs-border-bronze: rgba(212, 185, 112, 0.35);
+      --fs-border-subtle: rgba(140, 214, 200, 0.22);
+      --fs-border-gold: rgba(94, 234, 212, 0.62);
+      --fs-bevel-light: rgba(214, 248, 240, 0.22);
+      --fs-text-ivory: #F5F3E7;
+      --fs-text-soft: #D7E2DF;
+      --fs-text-muted: #A6BDBF;
+      --fs-title-gold: #F2DC9B;
+      --fs-title-glow: rgba(94, 234, 212, 0.24);
+      --fs-sun-bright: #F2D888;
+      --fs-sun-core: #CFA044;
+      --fs-sun-deep: #996E21;
+      --fs-cta-ink: #1A1103;
+      --fs-halo-primary: rgba(94, 234, 212, 0.18);
+      --fs-halo-secondary: rgba(232, 200, 114, 0.15);
+      --fs-ring-stroke: rgba(142, 228, 212, 0.26);
+      --fs-mist-color: rgba(94, 234, 212, 0.11);
+      --fs-mote-color: #88F2E2;
+      --fs-scroll-track: #071527;
+      --fs-scroll-thumb: #3CA99E;
+    }
+
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(1100px 540px at 50% -6%, var(--fs-halo-primary), transparent 70%),
+        linear-gradient(180deg, var(--fs-bg-top) 0%, var(--fs-bg-mid) 48%, var(--fs-bg-deep) 100%);
+      background-color: var(--fs-bg-deep);
+      color: var(--fs-text-ivory);
       margin: 0;
       overflow-x: hidden;
       user-select: none;
       -webkit-user-select: none;
+      transition: background-color 0.45s ease, color 0.3s ease;
     }
+
+    /* Engraved antique-bronze glass panel with subtle corner filigree */
     .fantasy-panel {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
-      border: 2px solid #b45309;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(251, 191, 36, 0.25);
+      position: relative;
+      background:
+        /* Top-left & top-right corner filigree L-accents */
+        linear-gradient(90deg, var(--fs-border-gold) 0, var(--fs-border-gold) 16px, transparent 16px) top 6px left 6px / 24px 1.5px no-repeat,
+        linear-gradient(180deg, var(--fs-border-gold) 0, var(--fs-border-gold) 16px, transparent 16px) top 6px left 6px / 1.5px 24px no-repeat,
+        linear-gradient(270deg, var(--fs-border-gold) 0, var(--fs-border-gold) 16px, transparent 16px) top 6px right 6px / 24px 1.5px no-repeat,
+        linear-gradient(180deg, var(--fs-border-gold) 0, var(--fs-border-gold) 16px, transparent 16px) top 6px right 6px / 1.5px 24px no-repeat,
+        /* Bottom-left & bottom-right corner filigree L-accents */
+        linear-gradient(90deg, var(--fs-border-gold) 0, var(--fs-border-gold) 16px, transparent 16px) bottom 6px left 6px / 24px 1.5px no-repeat,
+        linear-gradient(0deg, var(--fs-border-gold) 0, var(--fs-border-gold) 16px, transparent 16px) bottom 6px left 6px / 1.5px 24px no-repeat,
+        linear-gradient(270deg, var(--fs-border-gold) 0, var(--fs-border-gold) 16px, transparent 16px) bottom 6px right 6px / 24px 1.5px no-repeat,
+        linear-gradient(0deg, var(--fs-border-gold) 0, var(--fs-border-gold) 16px, transparent 16px) bottom 6px right 6px / 1.5px 24px no-repeat,
+        linear-gradient(180deg, var(--fs-panel-top) 0%, var(--fs-panel-bot) 100%);
+      border: 1.5px solid var(--fs-border-bronze);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        0 0 36px var(--fs-halo-secondary),
+        inset 0 1px 0 var(--fs-bevel-light),
+        inset 0 0 0 1px rgba(217, 174, 96, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
+
+    /* Burnished gold titles */
+    .fantasy-panel h1,
+    .fantasy-panel h2 {
+      color: var(--fs-title-gold) !important;
+      text-shadow: 0 2px 16px var(--fs-title-glow);
+      letter-spacing: -0.01em;
+    }
+
+    /* Molten-gold primary CTA with dark bronze ink & subtle hover sheen */
     .fantasy-btn {
-      background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
-      border: 1px solid #fbbf24;
-      color: #fffbeb;
-      transition: transform 0.1s ease, filter 0.15s ease;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--fs-sun-bright) 0%, var(--fs-sun-core) 58%, var(--fs-sun-deep) 100%);
+      border: 1px solid rgba(255, 236, 179, 0.72);
+      color: var(--fs-cta-ink) !important;
+      text-shadow: 0 1px 0 rgba(255, 247, 220, 0.35);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.42),
+        0 0 18px var(--fs-halo-secondary),
+        inset 0 1px 0 rgba(255, 250, 228, 0.55);
+      transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.22s ease;
+    }
+    .fantasy-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 252, 235, 0.34) 50%, transparent 75%);
+      transform: translateX(-125%);
+      transition: transform 0.55s ease;
+      pointer-events: none;
     }
     .fantasy-btn:hover:not(:disabled) {
-      filter: brightness(1.12);
+      filter: brightness(1.07);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.5),
+        0 0 24px var(--fs-halo-primary),
+        inset 0 1px 0 rgba(255, 252, 236, 0.7);
+    }
+    .fantasy-btn:hover:not(:disabled)::after {
+      transform: translateX(125%);
     }
     .fantasy-btn:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: scale(0.975);
     }
     .fantasy-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.46;
       cursor: not-allowed;
+      filter: saturate(0.65);
     }
+
+    /* Harmonize overlays, cards, inputs & HUD with Fusang palette while preserving semantic badges */
+    #screen-lobby,
+    #screen-admin {
+      position: relative;
+      z-index: 10;
+      background: transparent !important;
+    }
+    #screen-game > div:first-child {
+      background: linear-gradient(180deg, var(--fs-panel-top) 0%, var(--fs-panel-bot) 100%) !important;
+      border-bottom-color: var(--fs-border-bronze) !important;
+      backdrop-filter: blur(10px);
+    }
+    .fantasy-panel input:not([type="file"]),
+    .fantasy-panel select,
+    .fantasy-panel textarea {
+      background-color: var(--fs-input-bg) !important;
+      border-color: var(--fs-border-bronze) !important;
+      color: var(--fs-text-ivory) !important;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .fantasy-panel input:not([type="file"])::placeholder {
+      color: var(--fs-text-muted);
+      opacity: 0.78;
+    }
+    .fantasy-panel input:not([type="file"]):focus,
+    .fantasy-panel select:focus {
+      border-color: var(--fs-sun-bright) !important;
+      box-shadow: 0 0 0 2px var(--fs-halo-secondary);
+      outline: none;
+    }
+    .fantasy-panel select option {
+      background-color: var(--fs-option-bg);
+      color: var(--fs-text-ivory);
+    }
+    /* Sub-cards inside panels: swap generic cold slate surfaces for bronze-rimmed deep sea glass */
+    .fantasy-panel :is(.bg-slate-900\/80, .bg-slate-900\/85, .bg-slate-900\/90, .bg-slate-900\/75, .bg-slate-900\/70, .bg-slate-950\/80) {
+      background-color: var(--fs-card-bg) !important;
+      border-color: var(--fs-border-subtle) !important;
+    }
+    .fantasy-panel :is(.bg-slate-800\/60, .bg-slate-900\/60) {
+      background-color: var(--fs-card-alt) !important;
+      border-color: var(--fs-border-subtle) !important;
+    }
+    .fantasy-panel :is(.text-slate-100, .text-slate-200) {
+      color: var(--fs-text-ivory);
+    }
+    .fantasy-panel .text-slate-300 {
+      color: var(--fs-text-soft);
+    }
+    /* Gilded bronze sheen on active ("Đang sửa") deck card & interactive buttons */
+    #admin-decks-list .border-amber-400 {
+      border-color: var(--fs-sun-bright) !important;
+      box-shadow: 0 0 20px var(--fs-halo-primary), inset 0 1px 0 var(--fs-bevel-light);
+    }
+    #admin-decks-list > div {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    #admin-decks-list > div:hover {
+      border-color: var(--fs-border-gold);
+    }
+
+    /* Mood switcher pill bar */
+    .fusang-mood-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--fs-input-bg);
+      border: 1px solid var(--fs-border-bronze);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 179, 0.12);
+    }
+    .fusang-mood-btn {
+      padding: 4px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fs-text-muted);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .fusang-mood-btn:hover {
+      color: var(--fs-text-ivory);
+    }
+    .fusang-mood-btn.is-active {
+      background: linear-gradient(180deg, rgba(245, 196, 81, 0.22) 0%, rgba(180, 110, 32, 0.28) 100%);
+      color: var(--fs-title-gold);
+      border-color: var(--fs-border-gold);
+      box-shadow: 0 0 12px var(--fs-halo-secondary);
+    }
+
+    /* ==================== CELESTIAL FUSANG AMBIENT BACKDROP ==================== */
+    #fusang-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    /* Pause/hide ambient backdrop during active 2D Canvas platformer gameplay */
+    body:has(#screen-game:not(.hidden)) #fusang-backdrop {
+      display: none;
+    }
+    .fusang-solar-corona {
+      position: absolute;
+      top: -18vh;
+      left: 50%;
+      width: min(880px, 115vw);
+      height: min(640px, 80vh);
+      transform: translateX(-50%);
+      background:
+        radial-gradient(circle at 50% 36%, var(--fs-halo-primary) 0%, var(--fs-halo-secondary) 36%, transparent 70%);
+      filter: blur(8px);
+      animation: fusangCoronaBreath 9s ease-in-out infinite;
+    }
+    .fusang-armillary-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(940px, 128vmin);
+      height: min(940px, 128vmin);
+      transform: translate(-50%, -52%);
+      opacity: 0.72;
+    }
+    .fusang-ring-cw {
+      transform-origin: 500px 500px;
+      animation: fusangSpinCW 120s linear infinite;
+    }
+    .fusang-ring-ccw {
+      transform-origin: 500px 500px;
+      animation: fusangSpinCCW 165s linear infinite;
+    }
+    .fusang-mist-ribbon {
+      position: absolute;
+      inset-inline: -10%;
+      bottom: -2%;
+      height: 26vh;
+      background:
+        radial-gradient(65% 90% at 25% 100%, var(--fs-mist-color), transparent 72%),
+        radial-gradient(60% 85% at 78% 100%, var(--fs-halo-secondary), transparent 74%);
+      animation: fusangMistDrift 14s ease-in-out infinite alternate;
+    }
+    .fusang-mote {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fff8dc 0%, var(--fs-mote-color) 55%, transparent 100%);
+      box-shadow: 0 0 8px var(--fs-mote-color);
+      opacity: 0;
+      animation: fusangMoteFloat var(--dur, 14s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes fusangCoronaBreath {
+      0%, 100% { opacity: 0.78; transform: translateX(-50%) scale(0.97); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.04); }
+    }
+    @keyframes fusangSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fusangSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes fusangMistDrift {
+      0% { transform: translate3d(-2%, 0, 0) scaleY(0.96); opacity: 0.72; }
+      100% { transform: translate3d(2%, -6px, 0) scaleY(1.05); opacity: 0.96; }
+    }
+    @keyframes fusangMoteFloat {
+      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.7); }
+      28% { opacity: 0.58; }
+      72% { opacity: 0.42; }
+      100% { opacity: 0; transform: translate3d(var(--dx, 16px), -68px, 0) scale(1.1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fusang-solar-corona,
+      .fusang-ring-cw,
+      .fusang-ring-ccw,
+      .fusang-mist-ribbon,
+      .fusang-mote {
+        animation: none !important;
+      }
+      .fantasy-btn::after {
+        display: none;
+      }
+    }
+
     .dpad-btn {
       touch-action: none;
       -webkit-tap-highlight-color: transparent;
-      background: rgba(15, 23, 42, 0.78);
-      border: 2px solid rgba(251, 191, 36, 0.65);
-      color: #fde68a;
+      background: rgba(8, 22, 31, 0.82);
+      border: 2px solid var(--fs-border-gold);
+      color: var(--fs-title-gold);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -55,7 +410,7 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
     .dpad-btn:active, .dpad-btn.active {
-      background: rgba(217, 119, 6, 0.85);
+      background: rgba(217, 119, 6, 0.88);
       color: #fff;
       transform: scale(0.94);
     }
@@ -64,17 +419,70 @@
       max-width: 100%;
       margin: 8px auto;
       border-radius: 8px;
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      border: 1px solid var(--fs-border-bronze);
       background: #fff;
       padding: 4px;
     }
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #1e293b; }
-    ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: var(--fs-scroll-track); }
+    ::-webkit-scrollbar-thumb { background: var(--fs-scroll-thumb); border-radius: 3px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- Fusang & Ten Suns Ambient Celestial Backdrop (non-interactive, auto-hidden in gameplay) -->
+  <div id="fusang-backdrop" aria-hidden="true">
+    <div class="fusang-solar-corona"></div>
+    <div class="fusang-armillary-wrap">
+      <svg viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+        <!-- Outer clockwise engraved bronze celestial ring & Ten-Suns orbital nodes -->
+        <g class="fusang-ring-cw" stroke="var(--fs-ring-stroke)">
+          <circle cx="500" cy="500" r="430" stroke-width="1.1" stroke-dasharray="3 9" />
+          <circle cx="500" cy="500" r="392" stroke-width="1.2" opacity="0.78" />
+          <path d="M 500 52 L 500 84 M 500 916 L 500 948 M 52 500 L 84 500 M 916 500 L 948 500" stroke-width="1.6" />
+          <path d="M 183 183 L 205 205 M 795 795 L 817 817 M 817 183 L 795 205 M 205 795 L 183 817" stroke-width="1.2" opacity="0.75" />
+          <!-- Ten-Suns mythic orbital medallions -->
+          <circle cx="500" cy="108" r="5.5" fill="var(--fs-mote-color)" fill-opacity="0.45" />
+          <circle cx="730" cy="183" r="4" fill="var(--fs-mote-color)" fill-opacity="0.35" />
+          <circle cx="873" cy="379" r="4.5" fill="var(--fs-mote-color)" fill-opacity="0.38" />
+          <circle cx="873" cy="621" r="3.5" fill="var(--fs-mote-color)" fill-opacity="0.32" />
+          <circle cx="730" cy="817" r="4.5" fill="var(--fs-mote-color)" fill-opacity="0.36" />
+          <circle cx="500" cy="892" r="5" fill="var(--fs-mote-color)" fill-opacity="0.4" />
+          <circle cx="270" cy="817" r="3.5" fill="var(--fs-mote-color)" fill-opacity="0.32" />
+          <circle cx="127" cy="621" r="4.5" fill="var(--fs-mote-color)" fill-opacity="0.38" />
+          <circle cx="127" cy="379" r="4" fill="var(--fs-mote-color)" fill-opacity="0.34" />
+          <circle cx="270" cy="183" r="4.5" fill="var(--fs-mote-color)" fill-opacity="0.38" />
+        </g>
+        <!-- Inner counter-clockwise astrolabe arcs & bronze compass diamonds -->
+        <g class="fusang-ring-ccw" stroke="var(--fs-ring-stroke)">
+          <circle cx="500" cy="500" r="312" stroke-width="1.15" stroke-dasharray="48 18 10 18" opacity="0.82" />
+          <circle cx="500" cy="500" r="248" stroke-width="0.9" stroke-dasharray="2 7" opacity="0.7" />
+          <ellipse cx="500" cy="500" rx="312" ry="118" stroke-width="0.9" opacity="0.45" transform="rotate(-18 500 500)" />
+          <polygon points="500,176 507,188 500,200 493,188" fill="var(--fs-mote-color)" fill-opacity="0.32" />
+          <polygon points="500,800 507,812 500,824 493,812" fill="var(--fs-mote-color)" fill-opacity="0.32" />
+        </g>
+      </svg>
+    </div>
+    <!-- Eastern-sea golden mist waves -->
+    <div class="fusang-mist-ribbon">
+      <svg viewBox="0 0 1440 200" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full opacity-55">
+        <path d="M0,128 C260,74 520,174 820,118 C1060,74 1260,148 1440,106" stroke="var(--fs-ring-stroke)" stroke-width="1.2" />
+        <path d="M0,162 C320,118 620,192 940,146 C1160,114 1320,166 1440,144" stroke="var(--fs-ring-stroke)" stroke-width="0.9" stroke-dasharray="6 10" />
+      </svg>
+    </div>
+    <!-- Drifting solar ember & starlight motes -->
+    <span class="fusang-mote" style="left:11%;top:76%;width:3px;height:3px;--dur:13s;--delay:0s;--dx:18px"></span>
+    <span class="fusang-mote" style="left:21%;top:62%;width:4px;height:4px;--dur:16s;--delay:-4s;--dx:-14px"></span>
+    <span class="fusang-mote" style="left:33%;top:82%;width:2.5px;height:2.5px;--dur:12s;--delay:-7s;--dx:20px"></span>
+    <span class="fusang-mote" style="left:46%;top:28%;width:3.5px;height:3.5px;--dur:15s;--delay:-2s;--dx:-12px"></span>
+    <span class="fusang-mote" style="left:57%;top:74%;width:4px;height:4px;--dur:17s;--delay:-9s;--dx:15px"></span>
+    <span class="fusang-mote" style="left:68%;top:58%;width:3px;height:3px;--dur:14s;--delay:-5s;--dx:-18px"></span>
+    <span class="fusang-mote" style="left:79%;top:80%;width:3.5px;height:3.5px;--dur:15s;--delay:-11s;--dx:12px"></span>
+    <span class="fusang-mote" style="left:89%;top:44%;width:2.5px;height:2.5px;--dur:13s;--delay:-3s;--dx:-16px"></span>
+    <span class="fusang-mote" style="left:16%;top:36%;width:2.5px;height:2.5px;--dur:16s;--delay:-8s;--dx:14px"></span>
+    <span class="fusang-mote" style="left:73%;top:26%;width:3px;height:3px;--dur:14s;--delay:-6s;--dx:-10px"></span>
+  </div>
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
@@ -93,13 +501,20 @@
           </div>
           <p class="text-sm text-slate-300 mt-0.5">Phiêu lưu đánh quái, mở rương báu, hạ Boss bằng chính bộ đề Word (.docx) của bạn.</p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-open-leaderboard-lobby" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-200 text-sm font-semibold flex items-center justify-center gap-2">
-            🏆 Bảng Xếp Hạng
-          </button>
-          <button id="btn-admin-auth" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5" title="Đăng nhập quyền Admin">
-            🔒 Admin
-          </button>
+        <div class="flex flex-col sm:items-end gap-2 shrink-0">
+          <div class="fusang-mood-bar" role="group" aria-label="Chế độ sắc thái Phù Tang">
+            <button type="button" class="fusang-mood-btn is-active" data-fusang-mood="tanggu" title="Dawn of Tanggu — Bình Minh Thang Cốc">🌅 Thang Cốc</button>
+            <button type="button" class="fusang-mood-btn" data-fusang-mood="eclipse" title="Solar Eclipse Solstice — Nhật Thực Chí Nhật">🌑 Nhật Thực</button>
+            <button type="button" class="fusang-mood-btn" data-fusang-mood="starry" title="Mythic Starry Tide — Tinh Triều Phù Tang">🌌 Tinh Triều</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-open-leaderboard-lobby" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-200 text-sm font-semibold flex items-center justify-center gap-2">
+              🏆 Bảng Xếp Hạng
+            </button>
+            <button id="btn-admin-auth" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5" title="Đăng nhập quyền Admin">
+              🔒 Admin
+            </button>
+          </div>
         </div>
       </div>
 
@@ -222,6 +637,11 @@
           <p class="text-xs text-slate-300 mt-0.5">Phân loại câu hỏi cho Quái nhỏ, Quái lớn, Rương báu, Boss hoặc bỏ bớt câu trước khi tạo phòng cho bạn bè.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <div class="fusang-mood-bar" role="group" aria-label="Chế độ sắc thái Phù Tang">
+            <button type="button" class="fusang-mood-btn is-active" data-fusang-mood="tanggu" title="Dawn of Tanggu — Bình Minh Thang Cốc">🌅 Thang Cốc</button>
+            <button type="button" class="fusang-mood-btn" data-fusang-mood="eclipse" title="Solar Eclipse Solstice — Nhật Thực Chí Nhật">🌑 Nhật Thực</button>
+            <button type="button" class="fusang-mood-btn" data-fusang-mood="starry" title="Mythic Starry Tide — Tinh Triều Phù Tang">🌌 Tinh Triều</button>
+          </div>
           <button id="btn-admin-back" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600">
             ← Quay lại
           </button>
@@ -4286,6 +4706,63 @@ Câu 3: [BOSS] Tính tích phân từ 0 đến 2 của 3x^2 dx
     }
     ta.remove();
   }
+
+  // ==================== FUSANG & TEN SUNS MOOD SWITCHER ====================
+  (function initFusangMoodSwitcher() {
+    const MOOD_STORAGE_KEY = 'fantasy_quiz_rpg_fusang_mood_v1';
+    const VALID_MOODS = new Set(['tanggu', 'eclipse', 'starry']);
+
+    const playSoftBronzeChime = () => {
+      try {
+        if (AudioFX.muted) return;
+        AudioFX.init();
+        if (!AudioFX.ctx) return;
+        const ctx = AudioFX.ctx;
+        const now = ctx.currentTime;
+        [528, 792].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(idx === 0 ? 0.028 : 0.014, now);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        });
+      } catch (e) {}
+    };
+
+    const applyMood = (mood, persist = false) => {
+      const next = VALID_MOODS.has(mood) ? mood : 'tanggu';
+      document.documentElement.setAttribute('data-mood', next);
+      document.querySelectorAll('[data-fusang-mood]').forEach(btn => {
+        const active = btn.getAttribute('data-fusang-mood') === next;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (persist) {
+        try { localStorage.setItem(MOOD_STORAGE_KEY, next); } catch (e) {}
+      }
+    };
+
+    let initialMood = 'tanggu';
+    try {
+      const saved = localStorage.getItem(MOOD_STORAGE_KEY);
+      if (VALID_MOODS.has(saved)) initialMood = saved;
+    } catch (e) {}
+    applyMood(initialMood, false);
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fusang-mood]');
+      if (!btn) return;
+      const chosen = btn.getAttribute('data-fusang-mood');
+      if (!VALID_MOODS.has(chosen)) return;
+      applyMood(chosen, true);
+      playSoftBronzeChime();
+    });
+  })();
 
   window.addEventListener('load', async () => {
     bindEvents();
